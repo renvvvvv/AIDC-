@@ -30,11 +30,14 @@
 
 | 模块 | 文件 | 说明 |
 |------|------|------|
-| 产品展示 | [`index.html`](./index.html) | 13 章节静态展示页 · 介绍技术架构与五大支柱 |
-| 控制台演示 | [`console.html`](./console.html) | 9 模块实时模拟 · KPI/曲线/AI活动流/告警等 |
-| Logo 设计 | [`logos.html`](./logos.html) | 6 套品牌 Logo 方案 · 含深/浅/品牌色场景 |
+| 产品展示 | [`docs/index.html`](./docs/index.html) | 13 章节静态展示页 · 介绍技术架构与五大支柱 |
+| 控制台演示 | [`docs/console.html`](./docs/console.html) | 9 模块实时模拟 · KPI/曲线/AI活动流/告警等 |
+| Logo 设计 | [`docs/logos.html`](./docs/logos.html) | 6 套品牌 Logo 方案 · 含深/浅/品牌色场景 |
 | 答辩讲解稿 | [`演讲稿.md`](./演讲稿.md) | 30 分钟讲解稿 · 含动作提示与节奏控制 |
 | 开题报告 | [`开题报告.md`](./开题报告.md) | Part 1 命题分析 / Part 2 解决方案（可直接复制粘贴） |
+
+> 🌐 **GitHub Pages 在线版**：根目录 [`index.html`](./index.html) 会自动跳转到控制台演示页。
+> 线上访问：[`https://renvvvvv.github.io/AIDC-/`](https://renvvvvv.github.io/AIDC-/)
 
 ## 🏗 整体架构（六层）
 
@@ -72,7 +75,7 @@
 - **配色**：`#050b18` 深空底 / `#00d4ff` 赛博青 / `#4d9fff` 蓝 / `#10d97e` 健康绿 / `#a855f7` 协同紫 / `#ff6b35` 告警橙
 - **字体**：PingFang SC（中文） / Courier New（数字）
 - **风格**：深空科技风 + 玻璃拟态 + 渐变发光
-- **主 Logo**：[#6 Globe-Chill](logos.html)（环冷地球）
+- **主 Logo**：[#6 Globe-Chill](./docs/logos.html)（环冷地球）
 
 ## 🚀 本地预览
 
@@ -80,10 +83,11 @@
 # 启动本地 HTTP 服务
 python -m http.server 8000
 
-# 浏览器访问
-http://127.0.0.1:8000/index.html      # 产品展示
-http://127.0.0.1:8000/console.html    # 控制台演示
-http://127.0.0.1:8000/logos.html      # Logo 设计
+# 浏览器访问（GitHub Pages 部署模式）
+http://127.0.0.1:8000/                      # 自动跳转到控制台
+http://127.0.0.1:8000/docs/index.html       # 产品展示
+http://127.0.0.1:8000/docs/console.html     # 控制台演示
+http://127.0.0.1:8000/docs/logos.html       # Logo 设计
 ```
 
 ## 📚 技术栈
