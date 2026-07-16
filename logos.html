@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AIDC 制冷特工 · Logo 设计方案</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, sans-serif; background: #f5f7fb; color: #0a1628; line-height: 1.6; padding: 60px 6vw; }
+header { max-width: 1400px; margin: 0 auto 48px; }
+.eyebrow { display: inline-block; font-size: 12px; letter-spacing: 4px; color: #00d4ff; font-weight: 700; padding: 6px 14px; border: 1px solid rgba(0,212,255,0.3); border-radius: 100px; background: rgba(0,212,255,0.08); margin-bottom: 16px; }
+h1 { font-size: clamp(32px, 4vw, 48px); font-weight: 900; line-height: 1.15; margin-bottom: 12px; background: linear-gradient(135deg, #0a1628 0%, #00d4ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { color: #5a7395; font-size: 16px; max-width: 720px; }
+.container { max-width: 1400px; margin: 0 auto; }
+.logo-card { background: #fff; border-radius: 20px; border: 1px solid #e6ecf5; margin-bottom: 24px; overflow: hidden; box-shadow: 0 4px 20px rgba(10,22,40,0.04); }
+.logo-card-header { padding: 24px 32px; border-bottom: 1px solid #e6ecf5; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, #fafcff, #fff); }
+.logo-num { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #00d4ff, #4d9fff); color: #fff; font-weight: 900; font-size: 16px; box-shadow: 0 8px 20px rgba(0,212,255,0.3); flex-shrink: 0; }
+.logo-info { flex: 1; margin: 0 20px; }
+.logo-info h2 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+.logo-info .tagline { font-size: 13px; color: #5a7395; }
+.logo-info .meta { display: flex; gap: 12px; margin-top: 8px; font-size: 11px; letter-spacing: 1px; flex-wrap: wrap; }
+.logo-info .meta span { padding: 3px 8px; background: #f0f4fa; border-radius: 4px; color: #5a7395; font-weight: 600; }
+.logo-display { display: grid; grid-template-columns: 1.4fr 1fr 1fr; min-height: 280px; }
+.display-cell { display: flex; align-items: center; justify-content: center; padding: 32px; position: relative; }
+.display-cell.dark { background: linear-gradient(135deg, #050b18, #0a1628); color: #fff; }
+.display-cell.light { background: #fff; }
+.display-cell.gray { background: #f0f4fa; }
+.display-cell .label { position: absolute; top: 12px; left: 16px; font-size: 10px; letter-spacing: 2px; color: #8aa3c7; font-weight: 700; }
+.display-cell.dark .label { color: #4d9fff; }
+.display-cell.brand { background: linear-gradient(135deg, #00d4ff, #4d9fff); padding: 20px; }
+.display-cell.brand .label { color: rgba(255,255,255,0.7); }
+.app-switch { display: flex; gap: 4px; padding: 4px; background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.18); border-radius: 10px; margin: 24px auto 0; width: fit-content; }
+.app-switch a { padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #8aa3c7; text-decoration: none; transition: all 0.2s; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.app-switch a:hover { color: #00d4ff; background: rgba(0,212,255,0.08); }
+.app-switch a.active { color: #00d4ff; background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(168,85,247,0.12)); box-shadow: inset 0 0 0 1px rgba(0,212,255,0.4); }
+.app-switch a svg { width: 14px; height: 14px; }
+header { position: relative; }
+header .app-switch { position: absolute; top: 24px; right: 24px; margin: 0; }
+.sizes { display: flex; gap: 16px; align-items: center; padding: 24px 32px; border-top: 1px solid #e6ecf5; background: #fafcff; flex-wrap: wrap; }
+.size-item { text-align: center; }
+.size-item .lbl { font-size: 10px; color: #5a7395; margin-top: 6px; letter-spacing: 1px; }
+.palette { display: flex; gap: 8px; margin-left: auto; }
+.swatch { width: 32px; height: 32px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+.swatch-label { font-size: 10px; font-family: 'Courier New', monospace; margin-top: 4px; color: #5a7395; }
+.logo-svg { display: block; }
+.l1, .l2, .l3, .l4, .l5, .l6 { width: 160px; height: 160px; }
+.lockup-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: #0a1628; }
+.lockup-cell { background: #050b18; padding: 40px 32px; display: flex; align-items: center; gap: 20px; }
+.lockup-cell .lg-name { font-size: 18px; font-weight: 800; color: #fff; }
+.lockup-cell .lg-en { font-size: 11px; color: #4d9fff; letter-spacing: 2px; margin-top: 4px; }
+.rationale { background: linear-gradient(135deg, #050b18, #0a1628); color: #fff; border-radius: 20px; padding: 48px; margin-top: 32px; text-align: center; }
+.rationale .tag { font-size: 11px; letter-spacing: 4px; color: #00d4ff; font-weight: 700; margin-bottom: 16px; }
+.rationale h3 { font-size: 24px; font-weight: 800; margin-bottom: 16px; }
+.rationale p { color: #8aa3c7; max-width: 720px; margin: 0 auto; line-height: 1.8; }
+.rationale strong { color: #00d4ff; }
+@media (max-width: 900px) { .logo-display { grid-template-columns: 1fr; } .lockup-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<defs>
+  <linearGradient id="l1grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#4d9fff"/>
+  </linearGradient>
+  <radialGradient id="l1core"><stop offset="0%" stop-color="#fff"/><stop offset="60%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#4d9fff"/></radialGradient>
+  <linearGradient id="l2g" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#4d9fff"/></linearGradient>
+  <linearGradient id="l3g" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#a855f7"/></linearGradient>
+  <linearGradient id="l3gl" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity="0.5"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="l5g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#10d97e"/></linearGradient>
+  <linearGradient id="l6g1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00d4ff"/><stop offset="50%" stop-color="#4d9fff"/><stop offset="100%" stop-color="#a855f7"/></linearGradient>
+</defs>
+</svg>
+<header>
+<div class="app-switch">
+  <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>产品展示</a>
+  <a href="console.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>控制台演示</a>
+  <a href="logos.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Logo 设计</a>
+</div>
+<div class="eyebrow">AIDC COOLING AGENT · BRAND IDENTITY</div>
+<h1>Logo 设计方案 · 6 套候选</h1>
+<p class="sub">为「AIDC 制冷特工 · AI 原生冷源智能体」设计的 6 套 Logo 方案，每个方案均提供深色 / 浅色 / 品牌色三种使用场景，以及 16/32/64/128px 多尺寸适配。</p>
+</header>
+<div class="container">
+<div class="logo-card">
+<div class="logo-card-header">
+<div class="logo-num">01</div>
+<div class="logo-info">
+<h2>Snowflake-Core · 雪花核心</h2>
+<div class="tagline">几何雪花融合 AI 神经网络节点，象征"AI 智能驱动的冷源系统"</div>
+<div class="meta">
+<span>几何 · 科技</span><span>主色：青蓝渐变</span><span>推荐场景：主 Logo / 网站头部 / 演示封面</span>
+</div>
+</div>
+</div>
+<div class="logo-display">
+<div class="display-cell dark"><div class="label">DARK · 深色场景</div><svg class="logo-svg l1" viewBox="0 0 200 200">
+  <g stroke="url(#l1grad1)" stroke-width="3" stroke-linecap="round" fill="none">
+    <line x1="100" y1="20" x2="100" y2="180"/><line x1="34.6" y1="60" x2="165.4" y2="140"/><line x1="34.6" y1="140" x2="165.4" y2="60"/>
+  </g>
+  <g stroke="url(#l1grad1)" stroke-width="2" stroke-linecap="round" fill="none">
+    <path d="M100 50 L88 38 M100 50 L112 38"/><path d="M100 80 L85 70 M100 80 L115 70"/>
+    <path d="M100 120 L85 130 M100 120 L115 130"/><path d="M100 150 L88 162 M100 150 L112 162"/>
+    <path d="M55 75 L48 65 M55 75 L62 65"/><path d="M145 75 L138 65 M145 75 L152 65"/>
+    <path d="M55 125 L48 135 M55 125 L62 135"/><path d="M145 125 L138 135 M145 125 L152 135"/>
+  </g>
+  <g fill="url(#l1grad1)"><circle cx="100" cy="50" r="4"/><circle cx="100" cy="150" r="4"/><circle cx="55" cy="75" r="4"/><circle cx="145" cy="75" r="4"/><circle cx="55" cy="125" r="4"/><circle cx="145" cy="125" r="4"/></g>
+  <circle cx="100" cy="100" r="18" fill="url(#l1core)" opacity="0.3"/>
+  <circle cx="100" cy="100" r="12" fill="url(#l1core)"/>
+  <circle cx="100" cy="100" r="6" fill="#fff"/>
+</svg></div>
+<div class="display-cell light"><div class="label">LIGHT · 浅色场景</div><svg class="logo-svg l1" viewBox="0 0 200 200">
+  <g stroke="#0a1628" stroke-width="3.5" stroke-linecap="round" fill="none">
+    <line x1="100" y1="20" x2="100" y2="180"/><line x1="34.6" y1="60" x2="165.4" y2="140"/><line x1="34.6" y1="140" x2="165.4" y2="60"/>
+  </g>
+  <g stroke="#3b82f6" stroke-width="2" stroke-linecap="round" fill="none">
+    <path d="M100 50 L88 38 M100 50 L112 38"/><path d="M100 80 L85 70 M100 80 L115 70"/>
+    <path d="M100 120 L85 130 M100 120 L115 130"/><path d="M100 150 L88 162 M100 150 L112 162"/>
+    <path d="M55 75 L48 65 M55 75 L62 65"/><path d="M145 75 L138 65 M145 75 L152 65"/>
+    <path d="M55 125 L48 135 M55 125 L62 135"/><path d="M145 125 L138 135 M145 125 L152 135"/>
+  </g>
+  <g fill="#0a1628"><circle cx="100" cy="50" r="4"/><circle cx="100" cy="150" r="4"/><circle cx="55" cy="75" r="4"/><circle cx="145" cy="75" r="4"/><circle cx="55" cy="125" r="4"/><circle cx="145" cy="125" r="4"/></g>
+  <circle cx="100" cy="100" r="12" fill="#0a1628"/>
+  <circle cx="100" cy="100" r="5" fill="#00d4ff"/>
+</svg></div>
+<div class="display-cell brand"><div class="label">BRAND · 品牌色</div><svg class="logo-svg l1" viewBox="0 0 200 200">
+  <g stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none">
+    <line x1="100" y1="20" x2="100" y2="180"/><line x1="34.6" y1="60" x2="165.4" y2="140"/><line x1="34.6" y1="140" x2="165.4" y2="60"/>
+    <path d="M100 50 L88 38 M100 50 L112 38"/><path d="M100 80 L85 70 M100 80 L115 70"/>
+    <path d="M100 120 L85 130 M100 120 L115 130"/><path d="M100 150 L88 162 M100 150 L112 162"/>
+    <path d="M55 75 L48 65 M55 75 L62 65"/><path d="M145 75 L138 65 M145 75 L152 65"/>
+    <path d="M55 125 L48 135 M55 125 L62 135"/><path d="M145 125 L138 135 M145 125 L152 135"/>
+  </g>
+  <g fill="#fff"><circle cx="100" cy="50" r="4"/><circle cx="100" cy="150" r="4"/><circle cx="55" cy="75" r="4"/><circle cx="145" cy="75" r="4"/><circle cx="55" cy="125" r="4"/><circle cx="145" cy="125" r="4"/></g>
+  <circle cx="100" cy="100" r="14" fill="rgba(255,255,255,0.2)"/>
+  <circle cx="100" cy="100" r="6" fill="#fff"/>
+</svg></div>
+</div>
+<div class="sizes">
+<div class="size-item"><svg width="16" height="16" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#0a1628"/><circle cx="100" cy="100" r="35" fill="#00d4ff"/></svg><div class="lbl">16px · favicon</div></div>
+<div class="size-item"><svg width="32" height="32" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#0a1628"/><circle cx="100" cy="100" r="35" fill="#00d4ff"/></svg><div class="lbl">32px · app icon</div></div>
+<div class="size-item"><svg width="64" height="64" viewBox="0 0 200 200"><g stroke="#0a1628" stroke-width="6" stroke-linecap="round" fill="none"><line x1="100" y1="20" x2="100" y2="180"/><line x1="34.6" y1="60" x2="165.4" y2="140"/><line x1="34.6" y1="140" x2="165.4" y2="60"/></g><circle cx="100" cy="100" r="20" fill="#0a1628"/><circle cx="100" cy="100" r="9" fill="#00d4ff"/></svg><div class="lbl">64px · toolbar</div></div>
+<div class="size-item"><svg width="128" height="128" viewBox="0 0 200 200"><g stroke="#0a1628" stroke-width="3.5" stroke-linecap="round" fill="none"><line x1="100" y1="20" x2="100" y2="180"/><line x1="34.6" y1="60" x2="165.4" y2="140"/><line x1="34.6" y1="140" x2="165.4" y2="60"/><path d="M100 50 L88 38 M100 50 L112 38"/><path d="M55 75 L48 65 M55 75 L62 65"/><path d="M145 75 L138 65 M145 75 L152 65"/></g><circle cx="100" cy="100" r="14" fill="#0a1628"/><circle cx="100" cy="100" r="6" fill="#00d4ff"/></svg><div class="lbl">128px · card</div></div>
+<div class="palette">
+<div><div class="swatch" style="background:#00d4ff;"></div><div class="swatch-label">#00D4FF</div></div>
+<div><div class="swatch" style="background:#4d9fff;"></div><div class="swatch-label">#4D9FFF</div></div>
+<div><div class="swatch" style="background:#0a1628;"></div><div class="swatch-label">#0A1628</div></div>
+</div>
+</div>
+</div>
+<div class="logo-card">
+<div class="logo-card-header">
+<div class="logo-num">02</div>
+<div class="logo-info">
+<h2>Tower-AI · 塔机智能</h2>
+<div class="tagline">数据中心冷却塔剪影 + 顶部 AI 大脑节点，工业感与智能并存</div>
+<div class="meta">
+<span>工业 · 智能</span><span>主色：青 + 橙点缀</span><span>推荐场景：硬件铭牌 / 工程文档 / 物料</span>
+</div>
+</div>
+</div>
+<div class="logo-display">
+<div class="display-cell dark"><div class="label">DARK · 深色场景</div><svg class="logo-svg l2" viewBox="0 0 200 200">
+  <path d="M 50 170 L 70 60 L 130 60 L 150 170 Z" fill="url(#l2g)" opacity="0.15"/>
+  <path d="M 50 170 L 70 60 L 130 60 L 150 170 Z" fill="none" stroke="url(#l2g)" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="65" y="50" width="70" height="10" rx="2" fill="#00d4ff"/>
+  <line x1="70" y1="100" x2="130" y2="100" stroke="#00d4ff" stroke-width="1.5" opacity="0.5"/>
+  <line x1="65" y1="130" x2="135" y2="130" stroke="#00d4ff" stroke-width="1.5" opacity="0.5"/>
+  <line x1="60" y1="155" x2="140" y2="155" stroke="#00d4ff" stroke-width="1.5" opacity="0.5"/>
+  <circle cx="100" cy="30" r="14" fill="#00d4ff" opacity="0.2"/>
+  <circle cx="100" cy="30" r="9" fill="#00d4ff"/>
+  <circle cx="100" cy="30" r="4" fill="#fff"/>
+  <line x1="100" y1="44" x2="100" y2="50" stroke="#00d4ff" stroke-width="2"/>
+  <circle cx="86" cy="20" r="2.5" fill="#ff6b35"/><circle cx="114" cy="20" r="2.5" fill="#ff6b35"/>
+  <circle cx="80" cy="30" r="2.5" fill="#ff6b35"/><circle cx="120" cy="30" r="2.5" fill="#ff6b35"/>
+  <line x1="100" y1="30" x2="86" y2="20" stroke="#ff6b35" stroke-width="1" opacity="0.7"/>
+  <line x1="100" y1="30" x2="114" y2="20" stroke="#ff6b35" stroke-width="1" opacity="0.7"/>
+  <line x1="100" y1="30" x2="80" y2="30" stroke="#ff6b35" stroke-width="1" opacity="0.7"/>
+  <line x1="100" y1="30" x2="120" y2="30" stroke="#ff6b35" stroke-width="1" opacity="0.7"/>
+  <line x1="30" y1="180" x2="170" y2="180" stroke="#00d4ff" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+<div class="display-cell light"><div class="label">LIGHT · 浅色场景</div><svg class="logo-svg l2" viewBox="0 0 200 200">
+  <path d="M 50 170 L 70 60 L 130 60 L 150 170 Z" fill="#0a1628" opacity="0.08"/>
+  <path d="M 50 170 L 70 60 L 130 60 L 150 170 Z" fill="none" stroke="#0a1628" stroke-width="3.5" stroke-linejoin="round"/>
+  <rect x="65" y="50" width="70" height="10" rx="2" fill="#0a1628"/>
+  <line x1="70" y1="100" x2="130" y2="100" stroke="#0a1628" stroke-width="1.5" opacity="0.4"/>
+  <line x1="65" y1="130" x2="135" y2="130" stroke="#0a1628" stroke-width="1.5" opacity="0.4"/>
+  <line x1="60" y1="155" x2="140" y2="155" stroke="#0a1628" stroke-width="1.5" opacity="0.4"/>
+  <circle cx="100" cy="30" r="14" fill="#00d4ff" opacity="0.15"/>
+  <circle cx="100" cy="30" r="9" fill="#00d4ff"/>
+  <circle cx="100" cy="30" r="4" fill="#fff"/>
+  <line x1="100" y1="44" x2="100" y2="50" stroke="#00d4ff" stroke-width="2"/>
+  <circle cx="86" cy="20" r="2.5" fill="#ff6b35"/><circle cx="114" cy="20" r="2.5" fill="#ff6b35"/>
+  <circle cx="80" cy="30" r="2.5" fill="#ff6b35"/><circle cx="120" cy="30" r="2.5" fill="#ff6b35"/>
+  <line x1="100" y1="30" x2="86" y2="20" stroke="#ff6b35" stroke-width="1" opacity="0.7"/>
+  <line x1="100" y1="30" x2="114" y2="20" stroke="#ff6b35" stroke-width="1" opacity="0.7"/>
+  <line x1="100" y1="30" x2="80" y2="30" stroke="#ff6b35" stroke-width="1" opacity="0.7"/>
+  <line x1="100" y1="30" x2="120" y2="30" stroke="#ff6b35" stroke-width="1" opacity="0.7"/>
+  <line x1="30" y1="180" x2="170" y2="180" stroke="#0a1628" stroke-width="2.5" stroke-linecap="round"/>
+</svg></div>
+<div class="display-cell brand"><div class="label">BRAND · 品牌色</div><svg class="logo-svg l2" viewBox="0 0 200 200">
+  <path d="M 50 170 L 70 60 L 130 60 L 150 170 Z" fill="rgba(255,255,255,0.15)"/>
+  <path d="M 50 170 L 70 60 L 130 60 L 150 170 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="65" y="50" width="70" height="10" rx="2" fill="#fff"/>
+  <circle cx="100" cy="30" r="14" fill="#fff" opacity="0.3"/>
+  <circle cx="100" cy="30" r="9" fill="#fff"/>
+  <circle cx="100" cy="30" r="4" fill="#0a1628"/>
+  <line x1="100" y1="44" x2="100" y2="50" stroke="#fff" stroke-width="2"/>
+  <circle cx="86" cy="20" r="2.5" fill="#fff"/><circle cx="114" cy="20" r="2.5" fill="#fff"/>
+  <line x1="30" y1="180" x2="170" y2="180" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+</div>
+<div class="sizes">
+<div class="size-item"><svg width="16" height="16" viewBox="0 0 200 200"><rect x="40" y="60" width="120" height="120" fill="#0a1628"/><rect x="80" y="20" width="40" height="40" fill="#00d4ff"/></svg><div class="lbl">16px</div></div>
+<div class="size-item"><svg width="32" height="32" viewBox="0 0 200 200"><rect x="40" y="60" width="120" height="120" fill="#0a1628"/><rect x="80" y="20" width="40" height="40" fill="#00d4ff"/></svg><div class="lbl">32px</div></div>
+<div class="size-item"><svg width="64" height="64" viewBox="0 0 200 200"><path d="M 50 170 L 70 60 L 130 60 L 150 170 Z" fill="#0a1628"/><circle cx="100" cy="30" r="9" fill="#00d4ff"/></svg><div class="lbl">64px</div></div>
+<div class="size-item"><svg width="128" height="128" viewBox="0 0 200 200"><path d="M 50 170 L 70 60 L 130 60 L 150 170 Z" fill="#0a1628"/><circle cx="100" cy="30" r="9" fill="#00d4ff"/></svg><div class="lbl">128px</div></div>
+<div class="palette">
+<div><div class="swatch" style="background:#00d4ff;"></div><div class="swatch-label">#00D4FF</div></div>
+<div><div class="swatch" style="background:#ff6b35;"></div><div class="swatch-label">#FF6B35</div></div>
+<div><div class="swatch" style="background:#0a1628;"></div><div class="swatch-label">#0A1628</div></div>
+</div>
+</div>
+</div>
+<div class="logo-card">
+<div class="logo-card-header">
+<div class="logo-num">03</div>
+<div class="logo-info">
+<h2>Drop-Circuit · 水滴电路</h2>
+<div class="tagline">冷却水滴 + 内部电路纹路，象征"冷媒介质中流动的智能"</div>
+<div class="meta">
+<span>流体 · 科技</span><span>主色：青蓝 + 紫</span><span>推荐场景：移动 App / 启动屏 / 应用图标</span>
+</div>
+</div>
+</div>
+<div class="logo-display">
+<div class="display-cell dark"><div class="label">DARK · 深色场景</div><svg class="logo-svg l3" viewBox="0 0 200 200">
+  <path d="M 100 20 Q 60 70, 60 120 A 40 50 0 0 0 140 120 Q 140 70, 100 20 Z" fill="url(#l3g)" opacity="0.2"/>
+  <path d="M 100 20 Q 60 70, 60 120 A 40 50 0 0 0 140 120 Q 140 70, 100 20 Z" fill="none" stroke="url(#l3g)" stroke-width="3"/>
+  <g stroke="#00d4ff" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M 100 50 L 100 75"/><path d="M 100 90 L 100 105"/>
+    <path d="M 80 90 L 100 90 L 100 105"/><path d="M 120 90 L 100 90"/>
+    <path d="M 75 120 L 90 120"/><path d="M 110 120 L 125 120"/>
+  </g>
+  <g fill="#a855f7">
+    <circle cx="100" cy="50" r="3"/><circle cx="100" cy="75" r="3"/><circle cx="100" cy="105" r="3"/>
+    <circle cx="80" cy="90" r="3"/><circle cx="120" cy="90" r="3"/>
+    <circle cx="75" cy="120" r="3"/><circle cx="125" cy="120" r="3"/>
+  </g>
+  <circle cx="100" cy="90" r="8" fill="#00d4ff"/>
+  <circle cx="100" cy="90" r="4" fill="#fff"/>
+  <path d="M 80 50 Q 75 65, 75 80" fill="none" stroke="url(#l3gl)" stroke-width="3" stroke-linecap="round"/>
+</svg></div>
+<div class="display-cell light"><div class="label">LIGHT · 浅色场景</div><svg class="logo-svg l3" viewBox="0 0 200 200">
+  <path d="M 100 20 Q 60 70, 60 120 A 40 50 0 0 0 140 120 Q 140 70, 100 20 Z" fill="#0a1628" opacity="0.1"/>
+  <path d="M 100 20 Q 60 70, 60 120 A 40 50 0 0 0 140 120 Q 140 70, 100 20 Z" fill="none" stroke="#0a1628" stroke-width="3.5"/>
+  <g stroke="#3b82f6" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M 100 50 L 100 75"/><path d="M 100 90 L 100 105"/>
+    <path d="M 80 90 L 100 90"/><path d="M 120 90 L 100 90"/>
+    <path d="M 75 120 L 90 120"/><path d="M 110 120 L 125 120"/>
+  </g>
+  <g fill="#a855f7">
+    <circle cx="100" cy="50" r="3"/><circle cx="100" cy="75" r="3"/><circle cx="100" cy="105" r="3"/>
+    <circle cx="80" cy="90" r="3"/><circle cx="120" cy="90" r="3"/>
+    <circle cx="75" cy="120" r="3"/><circle cx="125" cy="120" r="3"/>
+  </g>
+  <circle cx="100" cy="90" r="8" fill="#0a1628"/>
+  <circle cx="100" cy="90" r="4" fill="#00d4ff"/>
+</svg></div>
+<div class="display-cell brand"><div class="label">BRAND · 品牌色</div><svg class="logo-svg l3" viewBox="0 0 200 200">
+  <path d="M 100 20 Q 60 70, 60 120 A 40 50 0 0 0 140 120 Q 140 70, 100 20 Z" fill="rgba(255,255,255,0.15)"/>
+  <path d="M 100 20 Q 60 70, 60 120 A 40 50 0 0 0 140 120 Q 140 70, 100 20 Z" fill="none" stroke="#fff" stroke-width="3"/>
+  <g stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M 100 50 L 100 75"/><path d="M 100 90 L 100 105"/>
+    <path d="M 80 90 L 100 90"/><path d="M 120 90 L 100 90"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="100" cy="50" r="3"/><circle cx="100" cy="105" r="3"/>
+    <circle cx="80" cy="90" r="3"/><circle cx="120" cy="90" r="3"/>
+  </g>
+  <circle cx="100" cy="90" r="8" fill="#fff"/>
+  <circle cx="100" cy="90" r="4" fill="#0a1628"/>
+</svg></div>
+</div>
+<div class="sizes">
+<div class="size-item"><svg width="16" height="16" viewBox="0 0 200 200"><path d="M 100 20 Q 60 70, 60 120 A 40 50 0 0 0 140 120 Q 140 70, 100 20 Z" fill="#0a1628"/></svg><div class="lbl">16px</div></div>
+<div class="size-item"><svg width="32" height="32" viewBox="0 0 200 200"><path d="M 100 20 Q 60 70, 60 120 A 40 50 0 0 0 140 120 Q 140 70, 100 20 Z" fill="#0a1628"/></svg><div class="lbl">32px</div></div>
+<div class="size-item"><svg width="64" height="64" viewBox="0 0 200 200"><path d="M 100 20 Q 60 70, 60 120 A 40 50 0 0 0 140 120 Q 140 70, 100 20 Z" fill="#0a1628"/><circle cx="100" cy="90" r="8" fill="#00d4ff"/></svg><div class="lbl">64px</div></div>
+<div class="size-item"><svg width="128" height="128" viewBox="0 0 200 200"><path d="M 100 20 Q 60 70, 60 120 A 40 50 0 0 0 140 120 Q 140 70, 100 20 Z" fill="#0a1628"/><circle cx="100" cy="90" r="8" fill="#00d4ff"/></svg><div class="lbl">128px</div></div>
+<div class="palette">
+<div><div class="swatch" style="background:#00d4ff;"></div><div class="swatch-label">#00D4FF</div></div>
+<div><div class="swatch" style="background:#a855f7;"></div><div class="swatch-label">#A855F7</div></div>
+<div><div class="swatch" style="background:#0a1628;"></div><div class="swatch-label">#0A1628</div></div>
+</div>
+</div>
+</div>
+<div class="logo-card">
+<div class="logo-card-header">
+<div class="logo-num">04</div>
+<div class="logo-info">
+<h2>AC Monogram · 字母组合</h2>
+<div class="tagline">"AI Cooling" 双字母组合，简洁有力的现代品牌符号</div>
+<div class="meta">
+<span>极简 · 字符</span><span>主色：黑 + 青</span><span>推荐场景：品牌名 / 名片 / 文档水印 / favicon</span>
+</div>
+</div>
+</div>
+<div class="logo-display">
+<div class="display-cell dark"><div class="label">DARK · 深色场景</div><svg class="logo-svg l4" viewBox="0 0 200 200">
+  <path d="M 40 170 L 75 30 L 95 30 L 130 170 L 110 170 L 102 140 L 68 140 L 60 170 Z M 73 122 L 97 122 L 85 75 Z" fill="#00d4ff"/>
+  <path d="M 180 80 Q 165 50, 140 50 Q 100 50, 100 100 Q 100 150, 140 150 Q 165 150, 180 120 L 162 110 Q 152 130, 140 130 Q 120 130, 120 100 Q 120 70, 140 70 Q 152 70, 162 90 Z" fill="#fff"/>
+</svg></div>
+<div class="display-cell light"><div class="label">LIGHT · 浅色场景</div><svg class="logo-svg l4" viewBox="0 0 200 200">
+  <path d="M 40 170 L 75 30 L 95 30 L 130 170 L 110 170 L 102 140 L 68 140 L 60 170 Z M 73 122 L 97 122 L 85 75 Z" fill="#0a1628"/>
+  <path d="M 180 80 Q 165 50, 140 50 Q 100 50, 100 100 Q 100 150, 140 150 Q 165 150, 180 120 L 162 110 Q 152 130, 140 130 Q 120 130, 120 100 Q 120 70, 140 70 Q 152 70, 162 90 Z" fill="#00d4ff"/>
+</svg></div>
+<div class="display-cell brand"><div class="label">BRAND · 品牌色</div><svg class="logo-svg l4" viewBox="0 0 200 200">
+  <path d="M 40 170 L 75 30 L 95 30 L 130 170 L 110 170 L 102 140 L 68 140 L 60 170 Z M 73 122 L 97 122 L 85 75 Z" fill="#fff"/>
+  <path d="M 180 80 Q 165 50, 140 50 Q 100 50, 100 100 Q 100 150, 140 150 Q 165 150, 180 120 L 162 110 Q 152 130, 140 130 Q 120 130, 120 100 Q 120 70, 140 70 Q 152 70, 162 90 Z" fill="#fff"/>
+</svg></div>
+</div>
+<div class="sizes">
+<div class="size-item"><div style="background:#0a1628;padding:8px;border-radius:6px;display:inline-block;"><svg width="16" height="16" viewBox="0 0 200 200"><path d="M 40 170 L 75 30 L 95 30 L 130 170 L 110 170 L 102 140 L 68 140 L 60 170 Z M 73 122 L 97 122 L 85 75 Z" fill="#00d4ff"/><circle cx="140" cy="100" r="40" fill="none" stroke="#fff" stroke-width="14"/></svg></div><div class="lbl">16px</div></div>
+<div class="size-item"><svg width="32" height="32" viewBox="0 0 200 200"><path d="M 40 170 L 75 30 L 95 30 L 130 170 L 110 170 L 102 140 L 68 140 L 60 170 Z M 73 122 L 97 122 L 85 75 Z" fill="#0a1628"/><circle cx="140" cy="100" r="40" fill="none" stroke="#00d4ff" stroke-width="14"/></svg><div class="lbl">32px</div></div>
+<div class="size-item"><svg width="64" height="64" viewBox="0 0 200 200"><path d="M 40 170 L 75 30 L 95 30 L 130 170 L 110 170 L 102 140 L 68 140 L 60 170 Z M 73 122 L 97 122 L 85 75 Z" fill="#0a1628"/><circle cx="140" cy="100" r="40" fill="none" stroke="#00d4ff" stroke-width="14"/></svg><div class="lbl">64px</div></div>
+<div class="size-item"><svg width="128" height="128" viewBox="0 0 200 200"><path d="M 40 170 L 75 30 L 95 30 L 130 170 L 110 170 L 102 140 L 68 140 L 60 170 Z M 73 122 L 97 122 L 85 75 Z" fill="#0a1628"/><circle cx="140" cy="100" r="40" fill="none" stroke="#00d4ff" stroke-width="14"/></svg><div class="lbl">128px</div></div>
+<div class="palette">
+<div><div class="swatch" style="background:#00d4ff;"></div><div class="swatch-label">#00D4FF</div></div>
+<div><div class="swatch" style="background:#0a1628;"></div><div class="swatch-label">#0A1628</div></div>
+<div><div class="swatch" style="background:#ffffff;border:1px solid #e6ecf5;"></div><div class="swatch-label">#FFFFFF</div></div>
+</div>
+</div>
+</div>
+<div class="logo-card">
+<div class="logo-card-header">
+<div class="logo-num">05</div>
+<div class="logo-info">
+<h2>Hex-Shield · 六边盾牌</h2>
+<div class="tagline">六边形外框（数据中心机柜意象）+ 内嵌流体波形，工业与防护感并存</div>
+<div class="meta">
+<span>工业 · 防护</span><span>主色：青 + 绿</span><span>推荐场景：系统启动画面 / 控制台 / 工程铭牌</span>
+</div>
+</div>
+</div>
+<div class="logo-display">
+<div class="display-cell dark"><div class="label">DARK · 深色场景</div><svg class="logo-svg l5" viewBox="0 0 200 200">
+  <path d="M 100 25 L 165 65 L 165 135 L 100 175 L 35 135 L 35 65 Z" fill="url(#l5g)" opacity="0.1"/>
+  <path d="M 100 25 L 165 65 L 165 135 L 100 175 L 35 135 L 35 65 Z" fill="none" stroke="url(#l5g)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M 100 50 L 145 75 L 145 125 L 100 150 L 55 125 L 55 75 Z" fill="none" stroke="#00d4ff" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.6"/>
+  <path d="M 60 110 Q 75 95, 90 110 T 120 110 T 150 110" fill="none" stroke="#10d97e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 60 125 Q 75 110, 90 125 T 120 125 T 150 125" fill="none" stroke="#00d4ff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 60 95 Q 75 80, 90 95 T 120 95 T 150 95" fill="none" stroke="#00d4ff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <circle cx="100" cy="110" r="5" fill="#fff"/>
+  <circle cx="100" cy="110" r="2.5" fill="#00d4ff"/>
+  <circle cx="100" cy="25" r="3" fill="#10d97e"/><circle cx="165" cy="65" r="3" fill="#10d97e"/><circle cx="165" cy="135" r="3" fill="#10d97e"/>
+  <circle cx="100" cy="175" r="3" fill="#10d97e"/><circle cx="35" cy="135" r="3" fill="#10d97e"/><circle cx="35" cy="65" r="3" fill="#10d97e"/>
+</svg></div>
+<div class="display-cell light"><div class="label">LIGHT · 浅色场景</div><svg class="logo-svg l5" viewBox="0 0 200 200">
+  <path d="M 100 25 L 165 65 L 165 135 L 100 175 L 35 135 L 35 65 Z" fill="#0a1628" opacity="0.05"/>
+  <path d="M 100 25 L 165 65 L 165 135 L 100 175 L 35 135 L 35 65 Z" fill="none" stroke="#0a1628" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M 60 110 Q 75 95, 90 110 T 120 110 T 150 110" fill="none" stroke="#10d97e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 60 125 Q 75 110, 90 125 T 120 125 T 150 125" fill="none" stroke="#0a1628" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="100" cy="110" r="5" fill="#0a1628"/>
+  <circle cx="100" cy="110" r="2.5" fill="#00d4ff"/>
+  <circle cx="100" cy="25" r="3" fill="#10d97e"/><circle cx="165" cy="65" r="3" fill="#10d97e"/><circle cx="165" cy="135" r="3" fill="#10d97e"/>
+  <circle cx="100" cy="175" r="3" fill="#10d97e"/><circle cx="35" cy="135" r="3" fill="#10d97e"/><circle cx="35" cy="65" r="3" fill="#10d97e"/>
+</svg></div>
+<div class="display-cell brand"><div class="label">BRAND · 品牌色</div><svg class="logo-svg l5" viewBox="0 0 200 200">
+  <path d="M 100 25 L 165 65 L 165 135 L 100 175 L 35 135 L 35 65 Z" fill="rgba(255,255,255,0.15)"/>
+  <path d="M 100 25 L 165 65 L 165 135 L 100 175 L 35 135 L 35 65 Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M 60 110 Q 75 95, 90 110 T 120 110 T 150 110" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 60 125 Q 75 110, 90 125 T 120 125 T 150 125" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="100" cy="110" r="5" fill="#fff"/>
+  <circle cx="100" cy="110" r="2.5" fill="#0a1628"/>
+</svg></div>
+</div>
+<div class="sizes">
+<div class="size-item"><svg width="16" height="16" viewBox="0 0 200 200"><path d="M 100 25 L 165 65 L 165 135 L 100 175 L 35 135 L 35 65 Z" fill="#0a1628"/></svg><div class="lbl">16px</div></div>
+<div class="size-item"><svg width="32" height="32" viewBox="0 0 200 200"><path d="M 100 25 L 165 65 L 165 135 L 100 175 L 35 135 L 35 65 Z" fill="#0a1628"/></svg><div class="lbl">32px</div></div>
+<div class="size-item"><svg width="64" height="64" viewBox="0 0 200 200"><path d="M 100 25 L 165 65 L 165 135 L 100 175 L 35 135 L 35 65 Z" fill="#0a1628"/><path d="M 60 110 Q 75 95, 90 110 T 120 110 T 150 110" fill="none" stroke="#10d97e" stroke-width="6"/></svg><div class="lbl">64px</div></div>
+<div class="size-item"><svg width="128" height="128" viewBox="0 0 200 200"><path d="M 100 25 L 165 65 L 165 135 L 100 175 L 35 135 L 35 65 Z" fill="#0a1628"/><path d="M 60 110 Q 75 95, 90 110 T 120 110 T 150 110" fill="none" stroke="#10d97e" stroke-width="4"/></svg><div class="lbl">128px</div></div>
+<div class="palette">
+<div><div class="swatch" style="background:#00d4ff;"></div><div class="swatch-label">#00D4FF</div></div>
+<div><div class="swatch" style="background:#10d97e;"></div><div class="swatch-label">#10D97E</div></div>
+<div><div class="swatch" style="background:#0a1628;"></div><div class="swatch-label">#0A1628</div></div>
+</div>
+</div>
+</div>
+<div class="logo-card">
+<div class="logo-card-header">
+<div class="logo-num">06</div>
+<div class="logo-info">
+<h2>Globe-Chill · 环冷地球</h2>
+<div class="tagline">环绕地球的冷气环 + AI 数据流，表达"全行业赋能"愿景</div>
+<div class="meta">
+<span>全球 · 视野</span><span>主色：青 + 紫渐变</span><span>推荐场景：远期愿景 / 跨行业宣传 / 全球版图</span>
+</div>
+</div>
+</div>
+<div class="logo-display">
+<div class="display-cell dark"><div class="label">DARK · 深色场景</div><svg class="logo-svg l6" viewBox="0 0 200 200">
+  <ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="url(#l6g1)" stroke-width="3" transform="rotate(-20 100 100)"/>
+  <ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="url(#l6g1)" stroke-width="3" transform="rotate(20 100 100)" opacity="0.5"/>
+  <circle cx="100" cy="100" r="50" fill="url(#l6g1)" opacity="0.15"/>
+  <circle cx="100" cy="100" r="50" fill="none" stroke="url(#l6g1)" stroke-width="2.5"/>
+  <ellipse cx="100" cy="100" rx="50" ry="18" fill="none" stroke="#00d4ff" stroke-width="1.2" opacity="0.6"/>
+  <ellipse cx="100" cy="100" rx="18" ry="50" fill="none" stroke="#00d4ff" stroke-width="1.2" opacity="0.6"/>
+  <ellipse cx="100" cy="100" rx="50" ry="8" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.7"/>
+  <circle cx="100" cy="100" r="10" fill="url(#l6g1)"/>
+  <circle cx="100" cy="100" r="4" fill="#fff"/>
+  <circle cx="170" cy="80" r="5" fill="#00d4ff"/>
+  <circle cx="30" cy="120" r="5" fill="#a855f7"/>
+  <circle cx="140" cy="60" r="3" fill="#fff"/>
+  <circle cx="60" cy="140" r="3" fill="#fff"/>
+</svg></div>
+<div class="display-cell light"><div class="label">LIGHT · 浅色场景</div><svg class="logo-svg l6" viewBox="0 0 200 200">
+  <ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="#0a1628" stroke-width="3" transform="rotate(-20 100 100)"/>
+  <ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="#0a1628" stroke-width="2.5" transform="rotate(20 100 100)" opacity="0.5"/>
+  <circle cx="100" cy="100" r="50" fill="#0a1628" opacity="0.05"/>
+  <circle cx="100" cy="100" r="50" fill="none" stroke="#0a1628" stroke-width="2.5"/>
+  <ellipse cx="100" cy="100" rx="50" ry="18" fill="none" stroke="#0a1628" stroke-width="1.2" opacity="0.5"/>
+  <ellipse cx="100" cy="100" rx="18" ry="50" fill="none" stroke="#0a1628" stroke-width="1.2" opacity="0.5"/>
+  <ellipse cx="100" cy="100" rx="50" ry="8" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <circle cx="100" cy="100" r="10" fill="#0a1628"/>
+  <circle cx="100" cy="100" r="4" fill="#00d4ff"/>
+  <circle cx="170" cy="80" r="5" fill="#00d4ff"/>
+  <circle cx="30" cy="120" r="5" fill="#a855f7"/>
+  <circle cx="140" cy="60" r="3" fill="#0a1628"/>
+  <circle cx="60" cy="140" r="3" fill="#0a1628"/>
+</svg></div>
+<div class="display-cell brand"><div class="label">BRAND · 品牌色</div><svg class="logo-svg l6" viewBox="0 0 200 200">
+  <ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="#fff" stroke-width="3" transform="rotate(-20 100 100)"/>
+  <ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="#fff" stroke-width="2.5" transform="rotate(20 100 100)" opacity="0.6"/>
+  <circle cx="100" cy="100" r="50" fill="rgba(255,255,255,0.1)"/>
+  <circle cx="100" cy="100" r="50" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <ellipse cx="100" cy="100" rx="50" ry="18" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.7"/>
+  <ellipse cx="100" cy="100" rx="18" ry="50" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.7"/>
+  <circle cx="100" cy="100" r="10" fill="#fff"/>
+  <circle cx="100" cy="100" r="4" fill="#0a1628"/>
+  <circle cx="170" cy="80" r="5" fill="#fff"/>
+  <circle cx="30" cy="120" r="5" fill="#fff"/>
+</svg></div>
+</div>
+<div class="sizes">
+<div class="size-item"><svg width="16" height="16" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#0a1628"/><circle cx="100" cy="100" r="40" fill="#00d4ff"/></svg><div class="lbl">16px</div></div>
+<div class="size-item"><svg width="32" height="32" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#0a1628"/><circle cx="100" cy="100" r="40" fill="#00d4ff"/></svg><div class="lbl">32px</div></div>
+<div class="size-item"><svg width="64" height="64" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#0a1628"/><ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="#00d4ff" stroke-width="6" transform="rotate(-20 100 100)"/></svg><div class="lbl">64px</div></div>
+<div class="size-item"><svg width="128" height="128" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#0a1628"/><ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="#00d4ff" stroke-width="4" transform="rotate(-20 100 100)"/></svg><div class="lbl">128px</div></div>
+<div class="palette">
+<div><div class="swatch" style="background:#00d4ff;"></div><div class="swatch-label">#00D4FF</div></div>
+<div><div class="swatch" style="background:#4d9fff;"></div><div class="swatch-label">#4D9FFF</div></div>
+<div><div class="swatch" style="background:#a855f7;"></div><div class="swatch-label">#A855F7</div></div>
+<div><div class="swatch" style="background:#0a1628;"></div><div class="swatch-label">#0A1628</div></div>
+</div>
+</div>
+</div>
+<div class="logo-card">
+<div class="logo-card-header" style="background: linear-gradient(135deg, #050b18, #0a1628); color: #fff;">
+<div class="logo-num">★</div>
+<div class="logo-info"><h2 style="color:#fff;">品牌锁定组合对比 · BRAND LOCKUP</h2><div class="tagline" style="color:#8aa3c7;">6 套 Logo 在实际应用中的横向对比（深色卡片背景）</div></div>
+</div>
+<div class="lockup-grid">
+<div class="lockup-cell"><svg width="56" height="56" viewBox="0 0 200 200"><g stroke="#00d4ff" stroke-width="3.5" stroke-linecap="round" fill="none"><line x1="100" y1="20" x2="100" y2="180"/><line x1="34.6" y1="60" x2="165.4" y2="140"/><line x1="34.6" y1="140" x2="165.4" y2="60"/></g><circle cx="100" cy="100" r="14" fill="#00d4ff"/></svg><div><div class="lg-name">AIDC 制冷特工</div><div class="lg-en">COOLING AGENT</div></div></div>
+<div class="lockup-cell"><svg width="56" height="56" viewBox="0 0 200 200"><path d="M 50 170 L 70 60 L 130 60 L 150 170 Z" fill="none" stroke="#00d4ff" stroke-width="4"/><circle cx="100" cy="30" r="12" fill="#00d4ff"/></svg><div><div class="lg-name">AIDC 制冷特工</div><div class="lg-en">COOLING AGENT</div></div></div>
+<div class="lockup-cell"><svg width="56" height="56" viewBox="0 0 200 200"><path d="M 100 20 Q 60 70, 60 120 A 40 50 0 0 0 140 120 Q 140 70, 100 20 Z" fill="none" stroke="#00d4ff" stroke-width="4"/><circle cx="100" cy="90" r="10" fill="#00d4ff"/></svg><div><div class="lg-name">AIDC 制冷特工</div><div class="lg-en">COOLING AGENT</div></div></div>
+<div class="lockup-cell"><svg width="56" height="56" viewBox="0 0 200 200"><path d="M 40 170 L 75 30 L 95 30 L 130 170 L 110 170 L 102 140 L 68 140 L 60 170 Z M 73 122 L 97 122 L 85 75 Z" fill="#00d4ff"/><circle cx="140" cy="100" r="40" fill="none" stroke="#fff" stroke-width="14"/></svg><div><div class="lg-name">AIDC 制冷特工</div><div class="lg-en">COOLING AGENT</div></div></div>
+<div class="lockup-cell"><svg width="56" height="56" viewBox="0 0 200 200"><path d="M 100 25 L 165 65 L 165 135 L 100 175 L 35 135 L 35 65 Z" fill="none" stroke="#00d4ff" stroke-width="4"/><path d="M 60 110 Q 75 95, 90 110 T 120 110 T 150 110" fill="none" stroke="#10d97e" stroke-width="3"/></svg><div><div class="lg-name">AIDC 制冷特工</div><div class="lg-en">COOLING AGENT</div></div></div>
+<div class="lockup-cell"><svg width="56" height="56" viewBox="0 0 200 200"><ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="#00d4ff" stroke-width="3" transform="rotate(-20 100 100)"/><circle cx="100" cy="100" r="40" fill="none" stroke="#00d4ff" stroke-width="2.5"/><circle cx="100" cy="100" r="10" fill="#00d4ff"/></svg><div><div class="lg-name">AIDC 制冷特工</div><div class="lg-en">COOLING AGENT</div></div></div>
+</div>
+</div>
+<div class="rationale">
+<div class="tag">DESIGN RATIONALE</div>
+<h3>设计建议</h3>
+<p>6 套方案风格各异：<strong>Snowflake-Core</strong> 最具技术质感适合主视觉；<strong>Tower-AI</strong> 工业感强适合硬件铭牌；<strong>AC Monogram</strong> 极简适合 favicon / 名片；<strong>Hex-Shield</strong> 适合系统启动屏；<strong>Globe-Chill</strong> 适合跨行业远景传播。建议以 <strong>#1 Snowflake-Core</strong> 为主 Logo，以 <strong>#4 AC Monogram</strong> 为简化版 / favicon，双 Logo 策略可覆盖 95% 应用场景。</p>
+</div>
+</div>
+</body>
+</html>

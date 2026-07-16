@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AIDC 制冷特工 · AI 原生冷源智能体平台</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  :root {
+    --navy-deep: #050b18;
+    --navy: #0a1628;
+    --navy-mid: #122139;
+    --panel: rgba(18, 33, 57, 0.6);
+    --panel-strong: rgba(18, 33, 57, 0.85);
+    --border: rgba(0, 212, 255, 0.18);
+    --border-strong: rgba(0, 212, 255, 0.4);
+    --cyan: #00d4ff;
+    --cyan-soft: #4d9fff;
+    --blue: #3b82f6;
+    --orange: #ff6b35;
+    --orange-soft: #ffa07a;
+    --green: #10d97e;
+    --purple: #a855f7;
+    --text: #e6f0ff;
+    --text-dim: #8aa3c7;
+    --text-mute: #5a7395;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, sans-serif;
+    background: var(--navy-deep);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  #particles-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.6; }
+  .grid-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+  main { position: relative; z-index: 1; }
+  section { position: relative; padding: 100px 8vw; max-width: 1600px; margin: 0 auto; }
+  section + section { border-top: 1px solid rgba(0,212,255,0.08); }
+  .sec-eyebrow {
+    display: inline-block; font-size: 12px; letter-spacing: 4px;
+    color: var(--cyan); font-weight: 600;
+    padding: 6px 14px; border: 1px solid var(--border); border-radius: 100px;
+    background: rgba(0,212,255,0.05); margin-bottom: 16px;
+  }
+  .sec-title {
+    font-size: clamp(28px, 4vw, 48px); font-weight: 800;
+    background: linear-gradient(135deg, #fff 0%, var(--cyan) 50%, var(--cyan-soft) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin-bottom: 16px; line-height: 1.2;
+  }
+  .sec-subtitle { font-size: clamp(14px, 1.4vw, 18px); color: var(--text-dim); max-width: 800px; margin-bottom: 48px; }
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 16px 8vw;
+    background: rgba(5, 11, 24, 0.7);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(0,212,255,0.1);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 16px; }
+  .nav-brand .logo {
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    filter: drop-shadow(0 0 12px rgba(0,212,255,0.5));
+  }
+  .nav-brand .logo svg { width: 100%; height: 100%; }
+  .nav-tools { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+  .app-switch { display: flex; gap: 4px; padding: 4px; background: rgba(0,212,255,0.06); border: 1px solid var(--border); border-radius: 10px; }
+  .app-switch a { padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--text-dim); text-decoration: none; transition: all 0.2s; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .app-switch a:hover { color: var(--cyan); background: rgba(0,212,255,0.08); }
+  .app-switch a.active { color: var(--cyan); background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(168,85,247,0.12)); box-shadow: inset 0 0 0 1px var(--border-strong); }
+  .app-switch a svg { width: 14px; height: 14px; }
+  .nav-links { display: flex; gap: 24px; font-size: 13px; color: var(--text-dim); flex-wrap: wrap; }
+  .nav-links a { color: var(--text-dim); text-decoration: none; transition: color 0.3s; }
+  .nav-links a:hover { color: var(--cyan); }
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-top: 120px; position: relative; overflow: hidden; }
+  .hero-img { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 110%; height: 100%; object-fit: cover; opacity: 0.35; filter: saturate(1.2); z-index: 0; }
+  .hero-mask { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 0%, var(--navy-deep) 80%, var(--navy-deep) 100%); z-index: 1; }
+  .hero-content { position: relative; z-index: 2; max-width: 1200px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; letter-spacing: 4px; color: var(--cyan);
+    padding: 8px 16px; border: 1px solid var(--border); border-radius: 100px;
+    background: rgba(0,212,255,0.08); margin-bottom: 28px; font-weight: 600;
+  }
+  .hero-tag .pulse { width: 8px; height: 8px; background: var(--green); border-radius: 50%; box-shadow: 0 0 10px var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.3); } }
+  .hero-title { font-size: clamp(40px, 6.5vw, 88px); font-weight: 900; line-height: 1.05; margin-bottom: 24px; letter-spacing: -1px; }
+  .hero-title .grad { background: linear-gradient(135deg, var(--cyan) 0%, var(--cyan-soft) 50%, #fff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; display: block; }
+  .hero-title .grad-orange { background: linear-gradient(135deg, var(--orange) 0%, var(--orange-soft) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-sub { font-size: clamp(16px, 1.6vw, 20px); color: var(--text-dim); max-width: 720px; margin-bottom: 48px; }
+  .hero-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 40px; max-width: 900px; }
+  .hero-metric { padding: 20px 0; border-left: 2px solid var(--cyan); padding-left: 16px; }
+  .hero-metric .num { font-size: clamp(28px, 3vw, 40px); font-weight: 900; color: var(--cyan); font-family: 'Courier New', monospace; }
+  .hero-metric .label { font-size: 12px; color: var(--text-mute); letter-spacing: 1px; margin-top: 4px; }
+  .thesis-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 32px; align-items: stretch; margin-top: 48px; }
+  .thesis-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 32px; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
+  .thesis-card.old { border-color: rgba(255, 107, 53, 0.3); }
+  .thesis-card.new { border-color: rgba(0, 212, 255, 0.4); box-shadow: 0 0 40px rgba(0,212,255,0.1); }
+  .thesis-card h3 { font-size: 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+  .thesis-card.old h3 { color: var(--orange); }
+  .thesis-card.new h3 { color: var(--cyan); }
+  .thesis-card .tag { font-size: 11px; letter-spacing: 2px; padding: 3px 8px; border-radius: 4px; }
+  .thesis-card.old .tag { background: rgba(255,107,53,0.15); color: var(--orange); }
+  .thesis-card.new .tag { background: rgba(0,212,255,0.15); color: var(--cyan); }
+  .thesis-card ul { list-style: none; }
+  .thesis-card li { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--text-dim); font-size: 14px; display: flex; align-items: flex-start; gap: 10px; }
+  .thesis-card li::before { content: '▸'; color: inherit; margin-top: 2px; }
+  .thesis-arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--cyan); font-weight: 900; font-size: 32px; }
+  .pillars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 48px; }
+  .pillar { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 28px 22px; position: relative; overflow: hidden; transition: all 0.4s; cursor: pointer; }
+  .pillar:hover { transform: translateY(-8px); border-color: var(--cyan); box-shadow: 0 20px 40px rgba(0,212,255,0.15); }
+  .pillar::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--cyan), var(--cyan-soft)); transform: scaleX(0); transform-origin: left; transition: transform 0.4s; }
+  .pillar:hover::before { transform: scaleX(1); }
+  .pillar .num { font-size: 11px; letter-spacing: 3px; color: var(--cyan); font-weight: 700; margin-bottom: 16px; }
+  .pillar .icon { width: 48px; height: 48px; margin-bottom: 16px; }
+  .pillar h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; line-height: 1.3; }
+  .pillar .en { font-size: 11px; letter-spacing: 1px; color: var(--text-mute); margin-bottom: 14px; }
+  .pillar p { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+  .dual-agent { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 24px; align-items: center; margin-top: 48px; }
+  .agent-card { background: var(--panel-strong); border: 1px solid var(--border); border-radius: 20px; padding: 28px; position: relative; overflow: hidden; transition: all 0.4s; }
+  .agent-card.hvac { border-color: rgba(0,212,255,0.4); }
+  .agent-card.algo { border-color: rgba(255,107,53,0.4); }
+  .agent-card:hover { transform: scale(1.02); }
+  .agent-header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .agent-icon { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; color: var(--navy-deep); }
+  .agent-card.hvac .agent-icon { background: linear-gradient(135deg, var(--cyan), var(--cyan-soft)); box-shadow: 0 0 30px rgba(0,212,255,0.4); }
+  .agent-card.algo .agent-icon { background: linear-gradient(135deg, var(--orange), var(--orange-soft)); box-shadow: 0 0 30px rgba(255,107,53,0.4); }
+  .agent-name { font-size: 20px; font-weight: 800; }
+  .agent-en { font-size: 11px; color: var(--text-mute); letter-spacing: 2px; }
+  .agent-cap { padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.05); font-size: 14px; color: var(--text-dim); display: flex; align-items: center; gap: 10px; }
+  .agent-cap::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+  .agent-card.hvac .agent-cap { color: var(--cyan-soft); }
+  .agent-card.algo .agent-cap { color: var(--orange-soft); }
+  .orchestrator { text-align: center; position: relative; height: 460px; }
+  .orchestrator-core { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgba(0,212,255,0.3) 0%, rgba(0,212,255,0.05) 60%, transparent 80%); display: flex; align-items: center; justify-content: center; }
+  .orchestrator-core::before { content: ''; position: absolute; inset: 20px; border: 2px dashed rgba(0,212,255,0.4); border-radius: 50%; animation: rotateC 30s linear infinite; }
+  .orchestrator-core::after { content: ''; position: absolute; inset: 50px; border: 1px solid rgba(0,212,255,0.3); border-radius: 50%; animation: rotateC 15s linear infinite reverse; }
+  .orchestrator-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; text-align: center; }
+  .orchestrator-text .label { font-size: 10px; color: var(--cyan); letter-spacing: 3px; margin-bottom: 6px; }
+  .orchestrator-text .name { font-size: 22px; font-weight: 900; color: #fff; margin-bottom: 4px; }
+  .orchestrator-text .ver { font-size: 11px; color: var(--text-mute); }
+  @keyframes rotateC { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .orchestrator svg.flow { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .orchestrator svg.flow path { fill: none; stroke-width: 1.5; stroke-dasharray: 6 6; }
+  .orchestrator svg.flow circle.dot { fill: var(--cyan); filter: drop-shadow(0 0 6px var(--cyan)); }
+  .data-layer { margin-top: 32px; padding: 24px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .data-item { text-align: center; padding: 16px 12px; background: rgba(0,212,255,0.04); border-radius: 10px; border: 1px solid rgba(0,212,255,0.1); transition: all 0.3s; }
+  .data-item:hover { background: rgba(0,212,255,0.08); transform: translateY(-4px); }
+  .data-item .ico { font-size: 24px; margin-bottom: 8px; }
+  .data-item .nm { font-size: 13px; color: var(--text); font-weight: 600; }
+  .data-item .sub { font-size: 11px; color: var(--text-mute); margin-top: 2px; }
+  .pinn-flow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; margin-top: 48px; align-items: stretch; }
+  .pinn-stage { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 28px; position: relative; }
+  .pinn-stage h4 { font-size: 14px; color: var(--cyan); letter-spacing: 2px; margin-bottom: 20px; }
+  .pinn-stage.output h4 { color: var(--green); }
+  .pinn-stage .item { padding: 12px 14px; background: rgba(0,212,255,0.05); border: 1px solid rgba(0,212,255,0.15); border-radius: 10px; margin-bottom: 10px; font-size: 13px; transition: all 0.3s; }
+  .pinn-stage .item:hover { background: rgba(0,212,255,0.1); transform: translateX(4px); }
+  .pinn-stage .item .ttl { font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .pinn-stage .item .desc { color: var(--text-dim); font-size: 12px; }
+  .pinn-formula { margin-top: 32px; padding: 32px; background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(168,85,247,0.05)); border: 1px solid var(--border-strong); border-radius: 16px; text-align: center; font-family: 'Courier New', monospace; }
+  .pinn-formula .eq { font-size: clamp(22px, 3vw, 36px); color: var(--cyan); margin-bottom: 16px; font-weight: 700; }
+  .pinn-formula .sub-eq { font-size: 14px; color: var(--text-dim); margin: 8px 0; }
+  .pinn-formula .badge { display: inline-block; padding: 6px 14px; background: rgba(16,217,126,0.15); border: 1px solid rgba(16,217,126,0.4); border-radius: 100px; color: var(--green); font-size: 12px; font-weight: 700; margin-top: 12px; }
+  .react-wrap { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; margin-top: 48px; align-items: center; }
+  .react-loop { position: relative; width: 100%; aspect-ratio: 1; max-width: 520px; margin: 0 auto; }
+  .react-step { position: absolute; background: var(--panel-strong); border: 1px solid var(--border-strong); border-radius: 14px; padding: 16px 18px; text-align: center; width: 140px; backdrop-filter: blur(8px); transition: all 0.3s; }
+  .react-step:hover { transform: scale(1.05); border-color: var(--cyan); box-shadow: 0 0 30px rgba(0,212,255,0.3); }
+  .react-step .ico { font-size: 22px; margin-bottom: 4px; }
+  .react-step .nm { font-size: 13px; font-weight: 700; color: var(--cyan); }
+  .react-step .en { font-size: 10px; color: var(--text-mute); letter-spacing: 1px; }
+  .react-step.s1 { top: 5%; left: 50%; transform: translateX(-50%); }
+  .react-step.s2 { top: 50%; right: 0; transform: translateY(-50%); }
+  .react-step.s3 { bottom: 5%; left: 50%; transform: translateX(-50%); }
+  .react-step.s4 { top: 50%; left: 0; transform: translateY(-50%); }
+  .react-step.s1:hover { transform: translateX(-50%) scale(1.05); }
+  .react-step.s3:hover { transform: translateX(-50%) scale(1.05); }
+  .react-step.s2:hover { transform: translateY(-50%) scale(1.05); }
+  .react-step.s4:hover { transform: translateY(-50%) scale(1.05); }
+  .react-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, rgba(0,212,255,0.25), transparent 70%); border: 2px solid var(--cyan); display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; color: var(--cyan); font-size: 13px; animation: spinCore 8s linear infinite; }
+  @keyframes spinCore { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+  .react-center span { animation: spinCore 8s linear infinite reverse; }
+  .react-info h3 { font-size: 26px; margin-bottom: 16px; background: linear-gradient(135deg, #fff, var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .react-info p { color: var(--text-dim); margin-bottom: 16px; }
+  .code-block { background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 10px; padding: 16px; font-family: 'Courier New', monospace; font-size: 13px; color: var(--cyan-soft); margin: 16px 0; line-height: 1.7; overflow-x: auto; }
+  .code-block .comment { color: var(--text-mute); }
+  .code-block .kw { color: var(--orange); }
+  .code-block .fn { color: var(--cyan); }
+  .code-block .str { color: var(--green); }
+  .model-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+  .model-chip { padding: 10px 12px; background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.15); border-radius: 8px; text-align: center; font-size: 12px; font-weight: 600; transition: all 0.3s; }
+  .model-chip:hover { background: rgba(0,212,255,0.15); border-color: var(--cyan); transform: translateY(-2px); }
+  .model-chip .en { font-size: 10px; color: var(--text-mute); margin-top: 2px; }
+  .steady-flow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-top: 48px; align-items: stretch; }
+  .ss-block { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+  .ss-block h4 { font-size: 13px; color: var(--cyan); letter-spacing: 2px; margin-bottom: 16px; }
+  .ss-list { list-style: none; }
+  .ss-list li { padding: 10px 12px; margin-bottom: 8px; background: rgba(0,212,255,0.04); border-left: 3px solid var(--cyan); border-radius: 6px; font-size: 13px; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; transition: all 0.3s; }
+  .ss-list li:hover { background: rgba(0,212,255,0.1); color: var(--text); }
+  .ss-list li .val { font-family: 'Courier New', monospace; color: var(--cyan); font-weight: 700; font-size: 12px; }
+  .ss-decision { margin-top: 32px; background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(168,85,247,0.06)); border: 1px solid var(--border-strong); border-radius: 16px; padding: 24px; }
+  .ss-decision h4 { color: var(--cyan); margin-bottom: 16px; font-size: 14px; letter-spacing: 2px; }
+  .ss-decision .row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .ss-decision .row:last-child { border: none; }
+  .ss-decision .cond { font-family: 'Courier New', monospace; color: var(--orange); font-size: 13px; }
+  .ss-decision .arrow { color: var(--cyan); font-weight: 900; }
+  .ss-decision .action { color: var(--text); font-size: 13px; }
+  .rag-pipeline { margin-top: 48px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; }
+  .rag-flow { display: flex; flex-direction: column; gap: 12px; }
+  .rag-step { display: flex; align-items: center; gap: 16px; padding: 16px 20px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; transition: all 0.3s; position: relative; }
+  .rag-step:hover { border-color: var(--cyan); transform: translateX(8px); }
+  .rag-step .step-num { width: 36px; height: 36px; background: linear-gradient(135deg, var(--cyan), var(--blue)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--navy-deep); flex-shrink: 0; }
+  .rag-step .step-text h5 { font-size: 15px; margin-bottom: 4px; }
+  .rag-step .step-text p { font-size: 12px; color: var(--text-dim); }
+  .rag-step:not(:last-child)::after { content: ''; position: absolute; bottom: -12px; left: 36px; width: 2px; height: 12px; background: linear-gradient(180deg, var(--cyan), transparent); }
+  .rag-sources { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+  .rag-sources h4 { font-size: 13px; color: var(--cyan); letter-spacing: 2px; margin-bottom: 16px; }
+  .rag-source { padding: 14px; background: rgba(0,212,255,0.04); border: 1px solid rgba(0,212,255,0.1); border-radius: 10px; margin-bottom: 10px; transition: all 0.3s; }
+  .rag-source:hover { background: rgba(0,212,255,0.1); }
+  .rag-source .ttl { font-weight: 700; margin-bottom: 4px; }
+  .rag-source .meta { font-size: 11px; color: var(--text-mute); }
+  .rag-source .badge { display: inline-block; margin-top: 6px; padding: 2px 8px; background: rgba(16,217,126,0.15); color: var(--green); border-radius: 4px; font-size: 11px; font-weight: 700; }
+  .kg-schema { margin-top: 32px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 32px; text-align: center; }
+  .kg-schema h4 { color: var(--cyan); margin-bottom: 24px; font-size: 14px; letter-spacing: 2px; }
+  .kg-nodes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; align-items: center; position: relative; }
+  .kg-node { padding: 20px; background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.2); border-radius: 12px; transition: all 0.3s; position: relative; }
+  .kg-node:hover { background: rgba(0,212,255,0.15); transform: translateY(-4px); }
+  .kg-node .ico { font-size: 28px; margin-bottom: 8px; }
+  .kg-node .nm { font-size: 13px; font-weight: 700; }
+  .kg-node .rel { position: absolute; right: -32px; top: 50%; transform: translateY(-50%); color: var(--cyan); font-size: 11px; font-family: 'Courier New', monospace; background: var(--navy-deep); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border); }
+  .kg-node:last-child .rel { display: none; }
+  .loop-section { background: radial-gradient(ellipse at center, rgba(0,212,255,0.04) 0%, transparent 70%); padding: 60px 32px; border-radius: 24px; margin-top: 48px; }
+  .loop-circle { width: 100%; max-width: 700px; aspect-ratio: 1; margin: 0 auto; position: relative; }
+  .loop-circle svg { width: 100%; height: 100%; }
+  .loop-step { position: absolute; width: 130px; text-align: center; background: var(--panel-strong); border: 1px solid var(--border-strong); border-radius: 12px; padding: 14px; backdrop-filter: blur(8px); }
+  .loop-step .nm { font-size: 13px; font-weight: 700; color: var(--cyan); margin-bottom: 4px; }
+  .loop-step .desc { font-size: 10px; color: var(--text-mute); }
+  .loop-step .ico { font-size: 20px; margin-bottom: 6px; }
+  .loop-step.l1 { top: 0; left: 50%; transform: translate(-50%, -50%); }
+  .loop-step.l2 { top: 50%; right: 0; transform: translate(50%, -50%); }
+  .loop-step.l3 { bottom: 0; left: 50%; transform: translate(-50%, 50%); }
+  .loop-step.l4 { top: 50%; left: 0; transform: translate(-50%, -50%); }
+  .loop-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 12px 20px; background: rgba(0,212,255,0.1); border: 1px solid var(--cyan); border-radius: 100px; color: var(--cyan); font-weight: 700; font-size: 12px; letter-spacing: 2px; }
+  .edge-cloud { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 48px; }
+  .ec-card { background: var(--panel-strong); border: 1px solid var(--border); border-radius: 20px; padding: 32px; position: relative; overflow: hidden; transition: all 0.4s; }
+  .ec-card:hover { transform: translateY(-8px); }
+  .ec-card.cloud { border-color: rgba(168, 85, 247, 0.4); }
+  .ec-card.edge { border-color: rgba(0, 212, 255, 0.4); }
+  .ec-card .ec-label { display: inline-block; padding: 4px 12px; border-radius: 4px; font-size: 11px; letter-spacing: 2px; margin-bottom: 12px; font-weight: 700; }
+  .ec-card.cloud .ec-label { background: rgba(168,85,247,0.15); color: var(--purple); }
+  .ec-card.edge .ec-label { background: rgba(0,212,255,0.15); color: var(--cyan); }
+  .ec-card h3 { font-size: 22px; margin-bottom: 6px; }
+  .ec-card .sub { color: var(--text-mute); font-size: 12px; margin-bottom: 20px; letter-spacing: 1px; }
+  .ec-list { list-style: none; }
+  .ec-list li { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--text-dim); font-size: 14px; display: flex; align-items: center; gap: 10px; }
+  .ec-list li::before { content: '◆'; color: var(--cyan); font-size: 8px; }
+  .ec-card.cloud .ec-list li::before { color: var(--purple); }
+  .stats-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 16px; margin: 48px 0; }
+  .stat-card { text-align: center; padding: 24px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; transition: all 0.3s; }
+  .stat-card:hover { border-color: var(--cyan); transform: translateY(-4px); }
+  .stat-card .big { font-size: clamp(28px, 3.5vw, 44px); font-weight: 900; background: linear-gradient(135deg, var(--cyan), var(--cyan-soft)); -webkit-background-clip: text; background-clip: text; color: transparent; font-family: 'Courier New', monospace; }
+  .stat-card .lbl { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+  .modules-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+  .module { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 24px; transition: all 0.3s; cursor: pointer; position: relative; overflow: hidden; }
+  .module:hover { border-color: var(--cyan); transform: translateY(-4px); }
+  .module-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .module-num { font-size: 11px; color: var(--cyan); letter-spacing: 2px; font-weight: 700; }
+  .module-skill { font-size: 11px; color: var(--orange); background: rgba(255,107,53,0.1); padding: 3px 8px; border-radius: 4px; }
+  .module h4 { font-size: 16px; margin-bottom: 8px; }
+  .module p { font-size: 12px; color: var(--text-dim); }
+  .agent-topology { margin-top: 48px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 32px; text-align: center; }
+  .agent-topology h4 { color: var(--cyan); margin-bottom: 24px; font-size: 14px; letter-spacing: 2px; }
+  .topology { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center; max-width: 800px; margin: 0 auto; }
+  .topo-main { padding: 20px; background: linear-gradient(135deg, var(--cyan), var(--blue)); color: var(--navy-deep); border-radius: 12px; font-weight: 900; font-size: 18px; }
+  .topo-regions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .topo-region { padding: 14px; background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.3); border-radius: 8px; font-size: 13px; color: var(--cyan); font-weight: 600; }
+  .topo-region .num { font-size: 22px; font-weight: 900; color: var(--cyan); display: block; font-family: 'Courier New', monospace; }
+  .topo-arrow { color: var(--cyan); font-size: 20px; }
+  .phase-timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; position: relative; }
+  .phase { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 32px 28px; transition: all 0.4s; position: relative; }
+  .phase::before { content: ''; position: absolute; top: 50%; right: -16px; width: 16px; height: 2px; background: linear-gradient(90deg, var(--cyan), transparent); }
+  .phase:last-child::before { display: none; }
+  .phase:hover { border-color: var(--cyan); transform: translateY(-4px); }
+  .phase-num { font-size: 36px; font-weight: 900; background: linear-gradient(135deg, var(--cyan), var(--cyan-soft)); -webkit-background-clip: text; background-clip: text; color: transparent; font-family: 'Courier New', monospace; }
+  .phase h3 { font-size: 22px; margin: 8px 0; }
+  .phase .mode { display: inline-block; padding: 4px 12px; background: rgba(0,212,255,0.1); color: var(--cyan); border-radius: 100px; font-size: 12px; margin-bottom: 16px; }
+  .phase ul { list-style: none; margin: 16px 0; }
+  .phase li { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--text-dim); font-size: 13px; display: flex; align-items: flex-start; gap: 8px; }
+  .phase li::before { content: '✓'; color: var(--green); margin-top: 1px; }
+  .phase .time { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; color: var(--text-mute); }
+  .phase .deliverable { margin-top: 12px; padding: 12px; background: rgba(16,217,126,0.08); border-left: 3px solid var(--green); border-radius: 6px; font-size: 12px; color: var(--green); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 48px; }
+  .kpi-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 28px 24px; text-align: center; transition: all 0.3s; position: relative; overflow: hidden; }
+  .kpi-card:hover { border-color: var(--cyan); transform: translateY(-4px); }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, var(--cyan), transparent); animation: slide 3s infinite; }
+  @keyframes slide { to { left: 100%; } }
+  .kpi-card .v { font-size: clamp(32px, 4vw, 48px); font-weight: 900; color: var(--cyan); font-family: 'Courier New', monospace; line-height: 1; }
+  .kpi-card .v .u { font-size: 0.5em; color: var(--cyan-soft); }
+  .kpi-card .lbl { font-size: 13px; color: var(--text); margin-top: 8px; font-weight: 600; }
+  .kpi-card .desc { font-size: 11px; color: var(--text-mute); margin-top: 6px; }
+  .roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
+  .rm-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 28px; transition: all 0.3s; }
+  .rm-card:hover { border-color: var(--cyan); transform: translateY(-4px); }
+  .rm-card .rm-period { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .rm-card .period-label { font-size: 11px; letter-spacing: 2px; color: var(--cyan); font-weight: 700; padding: 4px 10px; background: rgba(0,212,255,0.1); border-radius: 4px; }
+  .rm-card .rm-year { font-size: 22px; font-weight: 900; color: var(--cyan); font-family: 'Courier New', monospace; }
+  .rm-card h4 { font-size: 18px; margin-bottom: 12px; }
+  .rm-card ul { list-style: none; }
+  .rm-card li { padding: 6px 0; color: var(--text-dim); font-size: 13px; display: flex; align-items: flex-start; gap: 8px; }
+  .rm-card li::before { content: '▸'; color: var(--cyan); }
+  .rm-card .rm-target { margin-top: 16px; padding: 12px; background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(168,85,247,0.08)); border-radius: 8px; font-size: 12px; color: var(--cyan); font-weight: 600; border-left: 3px solid var(--cyan); }
+  footer { position: relative; z-index: 1; padding: 60px 8vw 40px; border-top: 1px solid rgba(0,212,255,0.1); background: rgba(5, 11, 24, 0.5); text-align: center; }
+  footer .ft-logo { font-size: 20px; font-weight: 900; background: linear-gradient(135deg, var(--cyan), var(--cyan-soft)); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 12px; }
+  footer .ft-sub { color: var(--text-dim); font-size: 14px; margin-bottom: 24px; }
+  footer .ft-meta { font-size: 11px; color: var(--text-mute); letter-spacing: 2px; }
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .section-pinn-img { width: 100%; max-width: 800px; border-radius: 16px; margin: 32px auto; display: block; border: 1px solid var(--border); box-shadow: 0 20px 60px rgba(0,212,255,0.1); }
+  .section-agent-img { width: 100%; max-width: 700px; border-radius: 16px; margin: 32px auto; display: block; border: 1px solid var(--border); }
+  @media (max-width: 1100px) {
+    .pillars { grid-template-columns: repeat(2, 1fr); }
+    .dual-agent { grid-template-columns: 1fr; }
+    .orchestrator { height: 360px; order: -1; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .modules-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-row { grid-template-columns: repeat(4, 1fr); }
+    .pinn-flow, .steady-flow, .rag-pipeline, .edge-cloud, .phase-timeline, .roadmap, .thesis-grid { grid-template-columns: 1fr; }
+    .react-wrap { grid-template-columns: 1fr; }
+    .data-layer { grid-template-columns: repeat(2, 1fr); }
+    .topo-regions { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 700px) {
+    section { padding: 60px 5vw; }
+    .pillars { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: 1fr; }
+    .modules-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .data-layer { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .hero-metrics { grid-template-columns: repeat(2, 1fr); }
+    .model-grid { grid-template-columns: repeat(2, 1fr); }
+    .kg-nodes { grid-template-columns: repeat(2, 1fr); }
+    .loop-step { width: 110px; padding: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+<div class="grid-bg"></div>
+
+<nav>
+  <div class="nav-brand">
+    <div class="logo">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="navGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00d4ff"/><stop offset="50%" stop-color="#4d9fff"/><stop offset="100%" stop-color="#a855f7"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="url(#navGrad)" stroke-width="6" transform="rotate(-20 100 100)"/>
+        <ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="url(#navGrad)" stroke-width="5" transform="rotate(20 100 100)" opacity="0.6"/>
+        <circle cx="100" cy="100" r="50" fill="url(#navGrad)" opacity="0.15"/>
+        <circle cx="100" cy="100" r="50" fill="none" stroke="url(#navGrad)" stroke-width="5"/>
+        <ellipse cx="100" cy="100" rx="50" ry="18" fill="none" stroke="#00d4ff" stroke-width="2.5" opacity="0.7"/>
+        <ellipse cx="100" cy="100" rx="18" ry="50" fill="none" stroke="#00d4ff" stroke-width="2.5" opacity="0.7"/>
+        <ellipse cx="100" cy="100" rx="50" ry="8" fill="none" stroke="#a855f7" stroke-width="3" stroke-dasharray="6 4"/>
+        <circle cx="100" cy="100" r="18" fill="url(#navGrad)"/>
+        <circle cx="100" cy="100" r="8" fill="#fff"/>
+        <circle cx="170" cy="80" r="6" fill="#00d4ff"/>
+        <circle cx="30" cy="120" r="6" fill="#a855f7"/>
+      </svg>
+    </div>
+    <span>AIDC 制冷特工 · AI 原生冷源智能体</span>
+  </div>
+  <div class="nav-links">
+    <a href="#thesis">核心命题</a>
+    <a href="#pillars">五大支柱</a>
+    <a href="#agent">双 Agent</a>
+    <a href="#pinn">造数引擎</a>
+    <a href="#react">自建模</a>
+    <a href="#rag">知识库</a>
+    <a href="#steady">稳态前置</a>
+    <a href="#loop">日级闭环</a>
+    <a href="#deliver">交付体系</a>
+    <a href="#kpi">指标</a>
+    <a href="#roadmap">路线</a>
+  </div>
+  <div class="nav-tools">
+    <div class="app-switch">
+      <a href="index.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>产品展示</a>
+      <a href="console.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>控制台演示</a>
+      <a href="logos.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Logo 设计</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <img class="hero-img" src="https://hailuo-image-algeng-data.oss-cn-wulanchabu.aliyuncs.com/image_inference_output%2Ftalkie%2Fprod%2Fimg%2F2026-06-29%2Fc0e08e58-201b-4278-9cd0-8c4f2e5e533c_aigc.jpeg?Expires=1782784639&OSSAccessKeyId=LTAI5tB2SwrRwAtD23etQUbC&Signature=RMhdCX3mJOXCktcBZoHcJSDGobs%3D" alt="hero" />
+  <div class="hero-mask"></div>
+  <div class="hero-content">
+    <div class="hero-tag"><span class="pulse"></span> AI-NATIVE COOLING INTELLIGENCE · DWG-001</div>
+    <h1 class="hero-title">
+      <span class="grad">数据中心 AI 制冷特工</span>
+      <span style="font-size: 0.5em; color: var(--text-mute); font-weight: 500;">基于垂类 AI 原生驱动冷站系统运行副驾智能体</span>
+    </h1>
+    <p class="hero-sub">
+      这不是优化，是 <span class="grad-orange" style="font-weight: 700;">范式替换</span>。
+      传统 ML 是"人+数据驱动机器学习"，我们做的是"大模型驱动机器学习"——从 2 人 / 3 月 / 1 项目，跃迁至 1 AI / N 项目并行。
+    </p>
+    <div class="hero-metrics">
+      <div class="hero-metric">
+        <div class="num" data-target="52">0</div>
+        <div class="label">SKILL 能力模块</div>
+      </div>
+      <div class="hero-metric">
+        <div class="num" data-target="67">0</div>
+        <div class="label">智能体 AGENT</div>
+      </div>
+      <div class="hero-metric">
+        <div class="num" data-target="272">0</div>
+        <div class="label">AI 模型</div>
+      </div>
+      <div class="hero-metric">
+        <div class="num" data-target="8760">0</div>
+        <div class="label">小时 / 年仿真</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1. CORE THESIS ============ -->
+<section id="thesis">
+  <span class="sec-eyebrow">01 · CORE THESIS</span>
+  <h2 class="sec-title">这不是优化，是范式替换</h2>
+  <p class="sec-subtitle">七个维度全面替代传统 ML 范式，从"人干全部"到"AI 干全部 + AI 盯 AI"。</p>
+
+  <div class="thesis-grid reveal">
+    <div class="thesis-card old">
+      <h3><span class="tag">TRADITIONAL ML</span> 传统机器学习范式</h3>
+      <ul>
+        <li>驱动方式：人 + 数据驱动</li>
+        <li>数据需求：半年至一年历史数据</li>
+        <li>建模方式：人工选模型、人工调参</li>
+        <li>策略优化：人工设保护边界、人工盯</li>
+        <li>专家配置：暖通 + 算法双人专家</li>
+        <li>项目覆盖：2 人啃 1 项目 3 个月</li>
+        <li>进化能力：人工迭代，周期长</li>
+        <li style="color: var(--orange); font-weight: 700;">¥160 万 / 年 · 2 名算法专家年薪</li>
+      </ul>
+    </div>
+
+    <div class="thesis-arrow">
+      <svg width="60" height="60" viewBox="0 0 24 24" fill="none">
+        <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="thesis-card new">
+      <h3><span class="tag">AI-NATIVE</span> AI 原生范式</h3>
+      <ul>
+        <li>驱动方式：大模型 + 数据驱动</li>
+        <li>数据需求：1 周（24-48h）实时数据</li>
+        <li>建模方式：AI 自主写码、选模型、调参</li>
+        <li>策略优化：AI 持续修正、AI 盯 AI</li>
+        <li>专家配置：暖通 Agent + 算法 Agent</li>
+        <li>项目覆盖：1 AI 盯 N 项目并行</li>
+        <li>进化能力：在线学习，每日自进化</li>
+        <li style="color: var(--cyan); font-weight: 700;">¥12 万 / 年 · token 费用（降 92.5%）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. FIVE PILLARS ============ -->
+<section id="pillars">
+  <span class="sec-eyebrow">02 · FIVE PILLARS</span>
+  <h2 class="sec-title">五大支柱构成 AI 原生范式闭环</h2>
+  <p class="sec-subtitle">从 LLM 自主建模到双 Agent 协作，五个核心技术能力缺一不可。</p>
+
+  <div class="pillars reveal">
+    <div class="pillar">
+      <div class="num">01</div>
+      <svg class="icon" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="18" stroke="#00d4ff" stroke-width="2"/>
+        <path d="M24 6v36M6 24h36M12 12l24 24M36 12L12 36" stroke="#00d4ff" stroke-width="1.5" opacity="0.5"/>
+        <circle cx="24" cy="24" r="6" fill="#00d4ff"/>
+      </svg>
+      <h3>LLM 自主建模闭环</h3>
+      <div class="en">AUTONOMOUS MODELING</div>
+      <p>看数据→选模型→写代码→训练→验证→不满意换方法，ReAct 循环分钟级迭代。</p>
+    </div>
+
+    <div class="pillar">
+      <div class="num">02</div>
+      <svg class="icon" viewBox="0 0 48 48" fill="none">
+        <path d="M8 24 Q24 4, 40 24 Q24 44, 8 24" stroke="#4d9fff" stroke-width="2" fill="none"/>
+        <circle cx="24" cy="24" r="6" fill="#4d9fff"/>
+        <circle cx="8" cy="24" r="3" fill="#00d4ff"/>
+        <circle cx="40" cy="24" r="3" fill="#00d4ff"/>
+      </svg>
+      <h3>少样本物理造数</h3>
+      <div class="en">PHYSICS-INFORMED GEN</div>
+      <p>1 周实测 + 设备物性参数 → PINN 生成全年 8760h 仿真数据，偏差 &lt; 5%。</p>
+    </div>
+
+    <div class="pillar">
+      <div class="num">03</div>
+      <svg class="icon" viewBox="0 0 48 48" fill="none">
+        <ellipse cx="24" cy="14" rx="16" ry="6" stroke="#00d4ff" stroke-width="2"/>
+        <path d="M8 14v20c0 3.3 7.2 6 16 6s16-2.7 16-6V14" stroke="#00d4ff" stroke-width="2"/>
+        <path d="M8 24c0 3.3 7.2 6 16 6s16-2.7 16-6" stroke="#00d4ff" stroke-width="1.5" opacity="0.5"/>
+      </svg>
+      <h3>RAG 外挂知识库</h3>
+      <div class="en">RETRIEVAL-AUGMENTED</div>
+      <p>论文 / ASHRAE / 国标 / EOP / 手册 → 向量化 → 检索增强推理，AI 外挂大脑。</p>
+    </div>
+
+    <div class="pillar">
+      <div class="num">04</div>
+      <svg class="icon" viewBox="0 0 48 48" fill="none">
+        <path d="M24 6L4 14v12c0 11 8.5 19 20 22 11.5-3 20-11 20-22V14L24 6z" stroke="#00d4ff" stroke-width="2"/>
+        <path d="M16 24l5 5 11-11" stroke="#00d4ff" stroke-width="2.5" fill="none"/>
+      </svg>
+      <h3>稳态分析前置引擎</h3>
+      <div class="en">STEADY-STATE PRECHECK</div>
+      <p>节能策略输出前必须满足稳态 + 健康度判据，非稳态不输出策略。</p>
+    </div>
+
+    <div class="pillar">
+      <div class="num">05</div>
+      <svg class="icon" viewBox="0 0 48 48" fill="none">
+        <circle cx="14" cy="14" r="6" stroke="#00d4ff" stroke-width="2"/>
+        <circle cx="34" cy="14" r="6" stroke="#ff6b35" stroke-width="2"/>
+        <circle cx="24" cy="34" r="6" stroke="#4d9fff" stroke-width="2"/>
+        <path d="M14 14L24 34M34 14L24 34" stroke="#4d9fff" stroke-width="1.5" stroke-dasharray="2 2"/>
+      </svg>
+      <h3>双 Agent 协作架构</h3>
+      <div class="en">DUAL-AGENT COLLABORATION</div>
+      <p>暖通 Agent + 算法 Agent 替代双专家，实现 1 AI 盯 N 项目并行。</p>
+    </div>
+  </div>
+</section>
+<!-- ============ 3. DUAL AGENT ARCHITECTURE ============ -->
+<section id="agent">
+  <span class="sec-eyebrow">03 · DUAL-AGENT ARCHITECTURE</span>
+  <h2 class="sec-title">双 Agent 协作替代双专家</h2>
+  <p class="sec-subtitle">GLM 5.2 作为大脑，暖通 Agent 负责专业判断 + 根因推理，算法 Agent 负责建模 + 寻优 + 代码执行。</p>
+
+  <img class="section-agent-img reveal" src="https://hailuo-image-algeng-data.oss-cn-wulanchabu.aliyuncs.com/image_inference_output%2Ftalkie%2Fprod%2Fimg%2F2026-06-29%2F4f7a3f17-8be3-4eb5-93b9-fbc909bdefaa_aigc.jpeg?Expires=1782784683&OSSAccessKeyId=LTAI5tB2SwrRwAtD23etQUbC&Signature=nhrcY1v43BmHs8BimXjHULqz7CU%3D" alt="dual agent" />
+
+  <div class="dual-agent reveal">
+    <div class="agent-card hvac">
+      <div class="agent-header">
+        <div class="agent-icon">H</div>
+        <div>
+          <div class="agent-name">暖通 Agent</div>
+          <div class="agent-en">HVAC AGENT</div>
+        </div>
+      </div>
+      <div class="agent-cap">RAG 知识库检索</div>
+      <div class="agent-cap">稳态判别（阀门 / 泵 / 过滤网）</div>
+      <div class="agent-cap">根因推理（知识图谱 + LLM）</div>
+      <div class="agent-cap">安全边界评估（EOP 约束）</div>
+      <div class="agent-cap" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(0,212,255,0.2); font-weight: 700; color: #fff;">→ 专业判断 + 根因推理</div>
+    </div>
+
+    <div class="orchestrator">
+      <svg class="flow" viewBox="0 0 400 460" preserveAspectRatio="none">
+        <path d="M 80 230 Q 200 100, 320 230" stroke="#00d4ff"/>
+        <path d="M 320 230 Q 200 360, 80 230" stroke="#00d4ff"/>
+        <circle class="dot" r="4">
+          <animateMotion dur="3s" repeatCount="indefinite" path="M 80 230 Q 200 100, 320 230"/>
+        </circle>
+        <circle class="dot" r="4">
+          <animateMotion dur="3s" begin="1.5s" repeatCount="indefinite" path="M 320 230 Q 200 360, 80 230"/>
+        </circle>
+      </svg>
+      <div class="orchestrator-core"></div>
+      <div class="orchestrator-text">
+        <div class="label">LLM ORCHESTRATOR</div>
+        <div class="name">GLM 5.2</div>
+        <div class="ver">主编排大脑</div>
+      </div>
+    </div>
+
+    <div class="agent-card algo">
+      <div class="agent-header">
+        <div class="agent-icon">A</div>
+        <div>
+          <div class="agent-name">算法 Agent</div>
+          <div class="agent-en">ALGORITHM AGENT</div>
+        </div>
+      </div>
+      <div class="agent-cap">数据清洗（自动去噪 / 标记）</div>
+      <div class="agent-cap">自主建模（ReAct 循环）</div>
+      <div class="agent-cap">模型库（PINN / SVR / LSTM）</div>
+      <div class="agent-cap">策略寻优（PSO / PPO）</div>
+      <div class="agent-cap" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,107,53,0.2); font-weight: 700; color: #fff;">→ 建模 + 寻优 + 代码执行</div>
+    </div>
+  </div>
+
+  <div class="data-layer">
+    <div class="data-item">
+      <div class="ico">≋</div>
+      <div class="nm">实时数据流</div>
+      <div class="sub">CMDB / 智航 API</div>
+    </div>
+    <div class="data-item">
+      <div class="ico">◉</div>
+      <div class="nm">向量数据库</div>
+      <div class="sub">RAG 检索</div>
+    </div>
+    <div class="data-item">
+      <div class="ico">⬡</div>
+      <div class="nm">知识图谱</div>
+      <div class="sub">Neo4j 实体推理</div>
+    </div>
+    <div class="data-item">
+      <div class="ico">▤</div>
+      <div class="nm">设备物性参数库</div>
+      <div class="sub">性能曲线 / 手册</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. PINN FEW-SHOT ============ -->
+<section id="pinn">
+  <span class="sec-eyebrow">04 · FEW-SHOT PHYSICS-INFORMED DATA GEN</span>
+  <h2 class="sec-title">少样本物理造数引擎：1 周 → 全年 8760h</h2>
+  <p class="sec-subtitle">基于 PINN 物理信息神经网络，融合实测数据与 2R2C 热容热阻方程，生成全年仿真数据。</p>
+
+  <img class="section-pinn-img reveal" src="https://hailuo-image-algeng-data.oss-cn-wulanchabu.aliyuncs.com/image_inference_output%2Ftalkie%2Fprod%2Fimg%2F2026-06-29%2Fb677da3f-1d4e-4e5e-af75-a69b767e30cb_aigc.jpeg?Expires=1782784724&OSSAccessKeyId=LTAI5tB2SwrRwAtD23etQUbC&Signature=7Mgtgd%2FcJqdWc5HRM5FmYTfd%2BO0%3D" alt="PINN" />
+
+  <div class="pinn-flow reveal">
+    <div class="pinn-stage input">
+      <h4>INPUT · 输入</h4>
+      <div class="item">
+        <div class="ttl">1 周极端工况实测</div>
+        <div class="desc">最热期 24-48h · 10 秒级采集 · 20+ 测点</div>
+      </div>
+      <div class="item">
+        <div class="ttl">温度 / 流量 / 功率 / COP</div>
+        <div class="desc">覆盖关键运行参数</div>
+      </div>
+      <div class="item">
+        <div class="ttl">设备物性参数</div>
+        <div class="desc">厂商手册：性能曲线 / COP / 压力 / 转换模式</div>
+      </div>
+      <div class="item">
+        <div class="ttl">典型气象年 TMY</div>
+        <div class="desc">全年 8760h 温湿度 / 辐照数据</div>
+      </div>
+    </div>
+
+    <div class="pinn-stage">
+      <h4>PINN · 物理神经网络</h4>
+      <div style="text-align: center; padding: 30px 0;">
+        <svg width="200" height="200" viewBox="0 0 200 200" style="margin: 0 auto;">
+          <defs>
+            <radialGradient id="pinnGrad">
+              <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.8"/>
+              <stop offset="100%" stop-color="#00d4ff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="80" fill="url(#pinnGrad)"/>
+          <circle cx="100" cy="100" r="50" fill="none" stroke="#00d4ff" stroke-width="1.5" stroke-dasharray="3 3">
+            <animateTransform attributeName="transform" type="rotate" from="0 100 100" to="360 100 100" dur="20s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="100" cy="100" r="35" fill="none" stroke="#4d9fff" stroke-width="1.5" stroke-dasharray="2 4">
+            <animateTransform attributeName="transform" type="rotate" from="360 100 100" to="0 100 100" dur="15s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="100" cy="100" r="20" fill="#00d4ff"/>
+          <text x="100" y="105" text-anchor="middle" fill="#fff" font-weight="900" font-size="14">PINN</text>
+          <circle cx="100" cy="40" r="6" fill="#00d4ff"/>
+          <circle cx="160" cy="100" r="6" fill="#00d4ff"/>
+          <circle cx="100" cy="160" r="6" fill="#00d4ff"/>
+          <circle cx="40" cy="100" r="6" fill="#00d4ff"/>
+          <line x1="100" y1="40" x2="100" y2="80" stroke="#00d4ff" stroke-width="1" opacity="0.6"/>
+          <line x1="160" y1="100" x2="120" y2="100" stroke="#00d4ff" stroke-width="1" opacity="0.6"/>
+          <line x1="100" y1="160" x2="100" y2="120" stroke="#00d4ff" stroke-width="1" opacity="0.6"/>
+          <line x1="40" y1="100" x2="80" y2="100" stroke="#00d4ff" stroke-width="1" opacity="0.6"/>
+        </svg>
+        <div style="margin-top: 16px; font-family: 'Courier New', monospace; color: var(--cyan); font-weight: 700;">2R2C 热容热阻模型</div>
+      </div>
+    </div>
+
+    <div class="pinn-stage output">
+      <h4>OUTPUT · 输出</h4>
+      <div class="item">
+        <div class="ttl">全年 8760h 仿真数据</div>
+        <div class="desc">温度 / 负荷 / COP / 功率</div>
+      </div>
+      <div class="item">
+        <div class="ttl">参数随天气变化曲线</div>
+        <div class="desc">逐时变化趋势完整呈现</div>
+      </div>
+      <div class="item">
+        <div class="ttl">设备虚标检测</div>
+        <div class="desc">AI 拟合曲线 vs 厂商声称曲线</div>
+      </div>
+      <div class="item" style="border-color: rgba(16,217,126,0.3); background: rgba(16,217,126,0.08);">
+        <div class="ttl" style="color: var(--green);">✓ 偏差 &lt; 5% 通过</div>
+        <div class="desc">MAE 0.25°C · CVRMSE 1.2%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pinn-formula reveal">
+    <div class="eq">L = L_data + λ · L_physics</div>
+    <div class="sub-eq">L_data = Σ (T_pred - T_actual)² &nbsp;&nbsp;·&nbsp;&nbsp; 数据损失：拟合 1 周实测</div>
+    <div class="sub-eq">L_physics = Σ F(T, t, ...)² &nbsp;&nbsp;·&nbsp;&nbsp; 物理损失：满足 2R2C 方程</div>
+    <div class="badge">学术支撑：PINN 物理神经网络 · MAE 仅 0.25°C</div>
+  </div>
+</section>
+<!-- ============ 5. AUTONOMOUS MODELING (ReAct) ============ -->
+<section id="react">
+  <span class="sec-eyebrow">05 · AUTONOMOUS MODELING · ReAct CYCLE</span>
+  <h2 class="sec-title">AI 自主写代码建模</h2>
+  <p class="sec-subtitle">Reason → Act → Observe 循环，分钟级迭代，不满意自动换方法，直到 R² &gt; 0.9 或 MAPE &lt; 5%。</p>
+
+  <div class="react-wrap reveal">
+    <div class="react-loop">
+      <div class="react-step s1">
+        <div class="ico">?</div>
+        <div class="nm">Reason</div>
+        <div class="en">分析数据</div>
+      </div>
+      <div class="react-step s2">
+        <div class="ico">&lt;/&gt;</div>
+        <div class="nm">Act</div>
+        <div class="en">写代码</div>
+      </div>
+      <div class="react-step s3">
+        <div class="ico">◎</div>
+        <div class="nm">Observe</div>
+        <div class="en">观察结果</div>
+      </div>
+      <div class="react-step s4">
+        <div class="ico">↻</div>
+        <div class="nm">不满意</div>
+        <div class="en">换方法</div>
+      </div>
+      <div class="react-center"><span>分钟级<br/>迭代</span></div>
+      <svg style="position: absolute; inset: 0; width: 100%; height: 100%;" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <circle cx="50" cy="50" r="35" fill="none" stroke="#00d4ff" stroke-width="0.5" stroke-dasharray="2 2" opacity="0.4"/>
+        <circle cx="50" cy="50" r="35" fill="none" stroke="#00d4ff" stroke-width="1.5" stroke-dasharray="3 6" pathLength="100" stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" from="0" to="-100" dur="3s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+    </div>
+
+    <div class="react-info">
+      <h3>agent_modeling.py</h3>
+      <div class="code-block">
+<span class="comment"># Step 1: Reason</span><br/>
+<span class="str">"夏季极端工况, 数据量 1 周"</span><br/>
+<span class="str">"PINN 适合少样本 + 物理约束"</span><br/><br/>
+<span class="comment"># Step 2: Act</span><br/>
+<span class="kw">from</span> pinns <span class="kw">import</span> <span class="fn">PhysicsInformedNN</span><br/>
+model = <span class="fn">PhysicsInformedNN</span>(<br/>
+&nbsp;&nbsp;layers=[<span class="str">4,64,64,64,1</span>],<br/>
+&nbsp;&nbsp;physics_model=<span class="str">"2R2C"</span>)<br/>
+model.train(data_week)<br/><br/>
+<span class="comment"># Step 3: Observe</span><br/>
+R²=<span class="str">0.87</span>, MAPE=<span class="str">4.2%</span><br/>
+<span class="comment"># R² &lt; 0.9 → 换 LSTM</span><br/>
+<span style="color: var(--green);">→ try AttentionLSTM(...)</span>
+      </div>
+      <p style="color: var(--text-dim); font-size: 14px;">模型库（MODEL LIBRARY）：</p>
+      <div class="model-grid">
+        <div class="model-chip">PINN<div class="en">少样本 + 物理约束</div></div>
+        <div class="model-chip">SVR<div class="en">极少样本快速基线</div></div>
+        <div class="model-chip">CNN-LSTM<div class="en">充足历史数据</div></div>
+        <div class="model-chip">XGBoost<div class="en">特征工程充分</div></div>
+        <div class="model-chip">Attention MPC<div class="en">多区域控制</div></div>
+        <div class="model-chip">离线 RL<div class="en">策略优化</div></div>
+        <div class="model-chip">LSTM<div class="en">时序预测</div></div>
+        <div class="model-chip">AutoML<div class="en">自动选型</div></div>
+      </div>
+      <div style="margin-top: 24px; padding: 16px; background: rgba(168,85,247,0.08); border: 1px solid rgba(168,85,247,0.2); border-radius: 10px; font-size: 13px; color: var(--text-dim);">
+        <strong style="color: var(--purple);">学术支撑：</strong>AutoLFM 多 Agent LLM 自动建模框架（Springer 2026） · 终止条件：R² &gt; 0.9 或 MAPE &lt; 5%
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. RAG KNOWLEDGE BASE ============ -->
+<section id="rag">
+  <span class="sec-eyebrow">06 · RAG KNOWLEDGE BASE</span>
+  <h2 class="sec-title">RAG 外挂知识库 · 论文经验可复用化</h2>
+  <p class="sec-subtitle">把领域论文、标准、手册转化为 AI 可检索的外挂大脑，让 AI 既懂前沿也懂合规。</p>
+
+  <div class="rag-pipeline reveal">
+    <div class="rag-flow">
+      <div class="rag-step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <h5>知识采集 · KNOWLEDGE SOURCES</h5>
+          <p>暖通论文集 · 国际前沿论文 (ICLR/AAAI/Applied Energy) · ASHRAE RP-1043 · GB 国标 · EOP 规程 · 设备手册</p>
+        </div>
+      </div>
+      <div class="rag-step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <h5>向量化 · VECTORIZATION</h5>
+          <p>按章节切分 (200-500 字/段) → BGE-M3 Embedding → 向量数据库</p>
+        </div>
+      </div>
+      <div class="rag-step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <h5>检索 · RETRIEVAL</h5>
+          <p>查询 → 检索 Top-5 → 重排序 → 检索结果 + 实时数据 → LLM 推理</p>
+        </div>
+      </div>
+      <div class="rag-step">
+        <div class="step-num">4</div>
+        <div class="step-text">
+          <h5>增强推理 · AUGMENTED GENERATION</h5>
+          <p>结合知识图谱（Neo4j）实体关系推理，输出可追溯的专业判断</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rag-sources">
+      <h4>KNOWLEDGE SOURCES</h4>
+      <div class="rag-source">
+        <div class="ttl">暖通论文集</div>
+        <div class="meta">231 页 · 20+ 篇论文</div>
+        <span class="badge">权威</span>
+      </div>
+      <div class="rag-source">
+        <div class="ttl">国际前沿论文</div>
+        <div class="meta">ICLR / AAAI / Applied Energy</div>
+        <span class="badge">SOTA</span>
+      </div>
+      <div class="rag-source">
+        <div class="ttl">ASHRAE RP-1043</div>
+        <div class="meta">7 类故障 × 4 严重度数据集</div>
+        <span class="badge">标准</span>
+      </div>
+      <div class="rag-source">
+        <div class="ttl">GB 国标 + EOP 规程</div>
+        <div class="meta">合规性 + 安全边界约束</div>
+        <span class="badge">合规</span>
+      </div>
+      <div class="rag-source">
+        <div class="ttl">设备手册</div>
+        <div class="meta">厂商性能曲线 / 物性参数</div>
+        <span class="badge">实测</span>
+      </div>
+      <div style="margin-top: 16px; padding: 16px; background: rgba(16,217,126,0.08); border: 1px solid rgba(16,217,126,0.3); border-radius: 10px; text-align: center;">
+        <div style="font-size: 32px; font-weight: 900; color: var(--green); font-family: 'Courier New', monospace;">F1 = 97.3%</div>
+        <div style="font-size: 12px; color: var(--text-dim); margin-top: 4px;">冷机故障诊断（ASHRAE RP-1043 验证）</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kg-schema reveal">
+    <h4>KNOWLEDGE GRAPH SCHEMA</h4>
+    <div class="kg-nodes">
+      <div class="kg-node">
+        <div class="ico">⚙</div>
+        <div class="nm">设备实体</div>
+        <span class="rel">causes</span>
+      </div>
+      <div class="kg-node">
+        <div class="ico">⚡</div>
+        <div class="nm">故障实体</div>
+        <span class="rel">manifestsAs</span>
+      </div>
+      <div class="kg-node">
+        <div class="ico">⚠</div>
+        <div class="nm">症状实体</div>
+        <span class="rel">requires</span>
+      </div>
+      <div class="kg-node">
+        <div class="ico">🔧</div>
+        <div class="nm">维修实体</div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ 7. STEADY-STATE PRECHECK ============ -->
+<section id="steady">
+  <span class="sec-eyebrow">07 · STEADY-STATE PRECHECK</span>
+  <h2 class="sec-title">节能的前提是健康 —— 稳态分析前置</h2>
+  <p class="sec-subtitle">在输出节能策略前，AI 必须先确认系统处于稳态 + 健康状态，否则只监测不输出策略。</p>
+
+  <div class="steady-flow reveal">
+    <div class="ss-block">
+      <h4>稳态判据 · CRITERIA</h4>
+      <ul class="ss-list">
+        <li>冷冻水温度方差<span class="val">&lt; 0.3°C</span></li>
+        <li>冷却水温度方差<span class="val">&lt; 0.5°C</span></li>
+        <li>泵频率变化率<span class="val">&lt; 1Hz/min</span></li>
+        <li>无设备启停事件<span class="val">近 30min</span></li>
+        <li>无阀门大幅调节<span class="val">近 15min</span></li>
+        <li>泵运行高效区<span class="val">效率 &gt; 70%</span></li>
+        <li>过滤网压差正常<span class="val">&lt; 报警 80%</span></li>
+        <li style="background: rgba(0,212,255,0.08); color: var(--cyan); font-weight: 700;">稳态 = 上述全部满足</li>
+      </ul>
+    </div>
+
+    <div class="ss-block">
+      <h4>健康度评分 · HEALTH SCORE</h4>
+      <div style="text-align: center; padding: 24px 0;">
+        <div style="font-family: 'Courier New', monospace; font-size: 16px; color: var(--text); margin-bottom: 20px; line-height: 2;">
+          Health = w₁·<span style="color: var(--cyan);">COP偏差</span><br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;+ w₂·<span style="color: var(--cyan);">小温差</span><br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;+ w₃·<span style="color: var(--cyan);">过热度</span><br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;+ w₄·<span style="color: var(--cyan);">油温</span><br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;+ w₅·<span style="color: var(--cyan);">油压</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; text-align: left;">
+          <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: rgba(16,217,126,0.1); border-left: 3px solid var(--green); border-radius: 6px;">
+            <span style="font-size: 13px;">&gt; 0.8 健康</span>
+            <span style="font-size: 12px; color: var(--green); font-weight: 700;">输出节能策略</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: rgba(255,165,0,0.1); border-left: 3px solid orange; border-radius: 6px;">
+            <span style="font-size: 13px;">0.6 - 0.8 亚健康</span>
+            <span style="font-size: 12px; color: orange; font-weight: 700;">仅诊断</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: rgba(255,107,53,0.1); border-left: 3px solid var(--orange); border-radius: 6px;">
+            <span style="font-size: 13px;">&lt; 0.6 不健康</span>
+            <span style="font-size: 12px; color: var(--orange); font-weight: 700;">告警 + 检修</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ss-block">
+      <h4>策略输出逻辑 · OUTPUT LOGIC</h4>
+      <div class="ss-decision" style="margin: 0; padding: 16px;">
+        <div class="row" style="grid-template-columns: 1fr;">
+          <div class="cond" style="font-size: 13px; color: var(--green);">IF 稳态 AND 健康度 &gt; 0.8</div>
+          <div class="action" style="margin-top: 6px;">→ 算法 Agent 输出节能策略 (PSO/PPO 滚动优化)</div>
+        </div>
+        <div class="row" style="grid-template-columns: 1fr;">
+          <div class="cond" style="font-size: 13px; color: orange;">ELIF 稳态 AND 0.6-0.8</div>
+          <div class="action" style="margin-top: 6px;">→ 暖通 Agent 输出诊断，不输出节能策略</div>
+        </div>
+        <div class="row" style="grid-template-columns: 1fr;">
+          <div class="cond" style="font-size: 13px; color: var(--orange);">ELSE</div>
+          <div class="action" style="margin-top: 6px;">→ 仅监测，等待稳态恢复</div>
+        </div>
+      </div>
+      <div style="margin-top: 16px; padding: 14px; background: rgba(0,212,255,0.06); border-radius: 8px; font-size: 12px; color: var(--text-dim); text-align: center;">
+        <strong style="color: var(--cyan);">核心理念：</strong><br/>非稳态 → 仅监测，不输出策略
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. DAILY CLOSED LOOP ============ -->
+<section id="loop">
+  <span class="sec-eyebrow">08 · CONTINUOUS CORRECTION</span>
+  <h2 class="sec-title">每日预测 → 对比 → 根因 → 修正</h2>
+  <p class="sec-subtitle">日级闭环自修正：偏差 &lt; 5% 继续使用，偏差 &gt; 5% 自动根因推理并修正模型。</p>
+
+  <div class="loop-section reveal">
+    <div class="loop-circle">
+      <svg viewBox="0 0 400 400">
+        <defs>
+          <linearGradient id="loopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.6"/>
+            <stop offset="100%" stop-color="#4d9fff" stop-opacity="0.6"/>
+          </linearGradient>
+        </defs>
+        <circle cx="200" cy="200" r="170" fill="none" stroke="url(#loopGrad)" stroke-width="2" stroke-dasharray="6 4">
+          <animateTransform attributeName="transform" type="rotate" from="0 200 200" to="360 200 200" dur="20s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="200" cy="200" r="140" fill="none" stroke="#00d4ff" stroke-width="1" stroke-dasharray="3 6" opacity="0.4">
+          <animateTransform attributeName="transform" type="rotate" from="360 200 200" to="0 200 200" dur="15s" repeatCount="indefinite"/>
+        </circle>
+        <g>
+          <circle cx="200" cy="30" r="10" fill="#00d4ff">
+            <animateMotion dur="8s" repeatCount="indefinite" path="M 200 30 A 170 170 0 0 1 370 200"/>
+          </circle>
+        </g>
+        <g>
+          <circle cx="370" cy="200" r="10" fill="#4d9fff">
+            <animateMotion dur="8s" repeatCount="indefinite" path="M 370 200 A 170 170 0 0 1 200 370"/>
+          </circle>
+        </g>
+      </svg>
+
+      <div class="loop-step l1">
+        <div class="ico">▼</div>
+        <div class="nm">Day N 数据</div>
+        <div class="desc">NEW DATA</div>
+      </div>
+      <div class="loop-step l2">
+        <div class="ico">▲</div>
+        <div class="nm">预测 vs 实际</div>
+        <div class="desc">COMPARE</div>
+      </div>
+      <div class="loop-step l3">
+        <div class="ico">⟲</div>
+        <div class="nm">修正模型</div>
+        <div class="desc">UPDATE / RETRAIN</div>
+      </div>
+      <div class="loop-step l4">
+        <div class="ico">▶</div>
+        <div class="nm">次日闭环</div>
+        <div class="desc">CLOSED LOOP</div>
+      </div>
+
+      <div class="loop-center">DAILY LOOP</div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 48px; max-width: 900px; margin-left: auto; margin-right: auto;">
+      <div style="padding: 24px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;">
+        <h4 style="color: var(--cyan); margin-bottom: 16px; font-size: 14px; letter-spacing: 2px;">根因推理 · ROOT CAUSE</h4>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <span class="chip" style="padding: 6px 12px; background: rgba(0,212,255,0.1); border-radius: 100px; font-size: 12px;">天气突变</span>
+          <span class="chip" style="padding: 6px 12px; background: rgba(0,212,255,0.1); border-radius: 100px; font-size: 12px;">IT 负荷变化</span>
+          <span class="chip" style="padding: 6px 12px; background: rgba(0,212,255,0.1); border-radius: 100px; font-size: 12px;">设备切换</span>
+          <span class="chip" style="padding: 6px 12px; background: rgba(0,212,255,0.1); border-radius: 100px; font-size: 12px;">传感器漂移</span>
+          <span class="chip" style="padding: 6px 12px; background: rgba(0,212,255,0.1); border-radius: 100px; font-size: 12px;">性能衰减</span>
+        </div>
+      </div>
+      <div style="padding: 24px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;">
+        <h4 style="color: var(--cyan); margin-bottom: 16px; font-size: 14px; letter-spacing: 2px;">修正手段 · CORRECTION</h4>
+        <div style="font-size: 13px; color: var(--text-dim); line-height: 2;">
+          · 更新 PINN 热物性参数 (a, b, c)<br/>
+          · 重新训练 LSTM<br/>
+          · 调整 PSO/PPO 策略参数
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ 9. EDGE-CLOUD ARCHITECTURE ============ -->
+<section id="cloud">
+  <span class="sec-eyebrow">09 · SYSTEM ARCHITECTURE</span>
+  <h2 class="sec-title">边云协同部署 —— 边缘实时 + 云端优化</h2>
+  <p class="sec-subtitle">云端负责建模、训练、推理、策略生成；边缘负责实时采集、稳态判别、策略执行、异常告警。</p>
+
+  <div class="edge-cloud reveal">
+    <div class="ec-card cloud">
+      <div class="ec-label">CLOUD · 云端</div>
+      <h3>建模 / 训练 / 推理</h3>
+      <div class="sub">每日输出策略下发</div>
+      <ul class="ec-list">
+        <li>GLM 5.2 API 调用</li>
+        <li>模型训练（PINN / LSTM / PPO）</li>
+        <li>RAG 知识库检索</li>
+        <li>算法 Agent 全流程运行</li>
+        <li>每日预测 + 闭环修正</li>
+      </ul>
+    </div>
+
+    <div class="ec-card edge">
+      <div class="ec-label">EDGE · 边缘端</div>
+      <h3>实时控制 / 监测</h3>
+      <div class="sub">7×24 无人值守</div>
+      <ul class="ec-list">
+        <li>10 秒级数据采集</li>
+        <li>实时稳态判别（低延迟）</li>
+        <li>策略执行</li>
+        <li>异常实时告警 → 飞书</li>
+        <li>本地缓存与断网容错</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. DELIVERABLES ============ -->
+<section id="deliver">
+  <span class="sec-eyebrow">10 · DELIVERABLES</span>
+  <h2 class="sec-title">最终交付体系</h2>
+  <p class="sec-subtitle">52 Skill · 272 模型 · 67 智能体 · 5 类知识库 · 1 数据中台 · 3 套 SOP · 20+ Prompt 模板 · 1 运营中心</p>
+
+  <div class="stats-row reveal">
+    <div class="stat-card">
+      <div class="big" data-target="52">0</div>
+      <div class="lbl">Skill 能力模块</div>
+    </div>
+    <div class="stat-card">
+      <div class="big" data-target="272">0</div>
+      <div class="lbl">AI 模型</div>
+    </div>
+    <div class="stat-card">
+      <div class="big" data-target="67">0</div>
+      <div class="lbl">智能体 Agent</div>
+    </div>
+    <div class="stat-card">
+      <div class="big" data-target="5">0</div>
+      <div class="lbl">类知识库</div>
+    </div>
+    <div class="stat-card">
+      <div class="big" data-target="1">0</div>
+      <div class="lbl">数据中台</div>
+    </div>
+    <div class="stat-card">
+      <div class="big" data-target="3">0</div>
+      <div class="lbl">套 SOP</div>
+    </div>
+    <div class="stat-card">
+      <div class="big" data-target="20">0</div>
+      <div class="lbl">+ Prompt 模板</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top: 48px; margin-bottom: 16px; font-size: 22px;">9 MODULES · 52 SKILLS</h3>
+  <div class="modules-grid">
+    <div class="module">
+      <div class="module-head"><span class="module-num">MODULE 01</span><span class="module-skill">5 SKILL</span></div>
+      <h4>数据接入</h4>
+      <p>DCIM 查询 / 设备发现 / 历史拉取</p>
+    </div>
+    <div class="module">
+      <div class="module-head"><span class="module-num">MODULE 02</span><span class="module-skill">5 SKILL</span></div>
+      <h4>机房摸排</h4>
+      <p>体检报告 / 拓扑 / 测点 / 质量审计</p>
+    </div>
+    <div class="module">
+      <div class="module-head"><span class="module-num">MODULE 03</span><span class="module-skill">6 SKILL</span></div>
+      <h4>数据分析</h4>
+      <p>EDA / 相关性 / 因子 / 模式挖掘</p>
+    </div>
+    <div class="module">
+      <div class="module-head"><span class="module-num">MODULE 04</span><span class="module-skill">8 SKILL</span></div>
+      <h4>自动建模</h4>
+      <p>特征工程 / 训练 / 调优 / 评估 / 迁移</p>
+    </div>
+    <div class="module">
+      <div class="module-head"><span class="module-num">MODULE 05</span><span class="module-skill">8 SKILL</span></div>
+      <h4>策略生成</h4>
+      <p style="color: var(--orange);">核心：MPC 优化 + 安全护栏</p>
+    </div>
+    <div class="module">
+      <div class="module-head"><span class="module-num">MODULE 06</span><span class="module-skill">5 SKILL</span></div>
+      <h4>效果验证</h4>
+      <p>基线计算 / 归因 / KPI / A-B 测试 / 报告</p>
+    </div>
+    <div class="module">
+      <div class="module-head"><span class="module-num">MODULE 07</span><span class="module-skill">5 SKILL</span></div>
+      <h4>监控告警</h4>
+      <p>漂移检测 / 异常 / 告警 / 自愈 / 事件</p>
+    </div>
+    <div class="module">
+      <div class="module-head"><span class="module-num">MODULE 08</span><span class="module-skill">5 SKILL</span></div>
+      <h4>自学习</h4>
+      <p>决策日志 / 反馈 / 提示词优化 / 蒸馏</p>
+    </div>
+    <div class="module">
+      <div class="module-head"><span class="module-num">MODULE 09</span><span class="module-skill">5 SKILL</span></div>
+      <h4>平台运营</h4>
+      <p>多租户 / 区域协调 / 知识库 / 审计 / 对标</p>
+    </div>
+  </div>
+
+  <div class="agent-topology reveal">
+    <h4>67 AGENTS · DEPLOYMENT TOPOLOGY</h4>
+    <div class="topology">
+      <div class="topo-main">1 主智能体（统一编排）</div>
+      <div class="topo-arrow">▼</div>
+      <div class="topo-regions">
+        <div class="topo-region">
+          <span class="num">4</span>
+          区域智能体<br/><small style="color: var(--text-mute); font-size: 11px;">华北 / 华东 / 华南 / 西部</small>
+        </div>
+        <div class="topo-region">
+          <span class="num">60</span>
+          楼栋智能体<br/><small style="color: var(--text-mute); font-size: 11px;">并行运行</small>
+        </div>
+        <div class="topo-region">
+          <span class="num">2</span>
+          协调智能体<br/><small style="color: var(--text-mute); font-size: 11px;">跨机房调度</small>
+        </div>
+        <div class="topo-region">
+          <span class="num">67</span>
+          智能体总计<br/><small style="color: var(--green); font-size: 11px;">1 AI 盯 N 项目</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11. PHASE EVOLUTION ============ -->
+<section id="phase">
+  <span class="sec-eyebrow">11 · THREE-PHASE EVOLUTION</span>
+  <h2 class="sec-title">三阶段演进 · 人工 → AI 辅助 → AI 自主</h2>
+  <p class="sec-subtitle">人写规则 → AI 学规则 → AI 超越规则。</p>
+
+  <div class="phase-timeline reveal">
+    <div class="phase">
+      <div class="phase-num">01</div>
+      <h3>人工阶段</h3>
+      <div class="mode">人干全部</div>
+      <ul>
+        <li>人工拉数据、清洗、标记</li>
+        <li>人工选模型、调参</li>
+        <li>人工设保护边界</li>
+        <li>人工盯每个项目</li>
+      </ul>
+      <div class="deliverable">3 个模型 + 7 份 SOP<br/>SOP = 第二阶段 AI 的"教材"</div>
+      <div class="time">4 周 · 人工阶段已跑通 ✓</div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">02</div>
+      <h3>AI 辅助阶段</h3>
+      <div class="mode">AI 干 + 人盯</div>
+      <ul>
+        <li>AI 自动清洗 + 造数</li>
+        <li>AI 自主建模 (ReAct)</li>
+        <li>AI 输出策略，人审批</li>
+        <li>RAG 知识库辅助判断</li>
+      </ul>
+      <div class="deliverable">SOP 提示词 → Agent 工具<br/>少样本造数 + 自主建模闭环</div>
+      <div class="time">7-9 月 · 1-2 机房验证</div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">03</div>
+      <h3>AI 自主阶段</h3>
+      <div class="mode">AI 干 + AI 盯</div>
+      <ul>
+        <li>双 Agent 全自动闭环</li>
+        <li>AI 持续修正、AI 盯 AI</li>
+        <li>1 AI 盯 N 项目并行</li>
+        <li>在线学习日级进化</li>
+      </ul>
+      <div class="deliverable">52 Skill · 67 智能体<br/>规模化覆盖 60+ 楼栋</div>
+      <div class="time">10-12 月 · 规模化运行</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12. KPI METRICS ============ -->
+<section id="kpi">
+  <span class="sec-eyebrow">12 · EXPECTED METRICS</span>
+  <h2 class="sec-title">预期指标</h2>
+  <p class="sec-subtitle">从模型精度到业务节能，全链路核心 KPI。</p>
+
+  <div class="kpi-grid reveal">
+    <div class="kpi-card">
+      <div class="v">&gt;0.90<span class="u"> R²</span></div>
+      <div class="lbl">负荷预测</div>
+      <div class="desc">连续 4 周预测 vs 实际</div>
+    </div>
+    <div class="kpi-card">
+      <div class="v">&lt;5<span class="u">%</span></div>
+      <div class="lbl">预测 MAPE</div>
+      <div class="desc">每日偏差统计</div>
+    </div>
+    <div class="kpi-card">
+      <div class="v">&lt;5<span class="u">%</span></div>
+      <div class="lbl">少样本造数偏差</div>
+      <div class="desc">生成数据预测 vs 实际</div>
+    </div>
+    <div class="kpi-card">
+      <div class="v">&gt;95<span class="u">%</span></div>
+      <div class="lbl">故障诊断 F1</div>
+      <div class="desc">ASHRAE RP-1043 验证</div>
+    </div>
+    <div class="kpi-card">
+      <div class="v">&gt;95<span class="u">%</span></div>
+      <div class="lbl">稳态判别准确率</div>
+      <div class="desc">人工标注验证</div>
+    </div>
+    <div class="kpi-card">
+      <div class="v">&gt;15<span class="u">%</span></div>
+      <div class="lbl">CLF 节能率</div>
+      <div class="desc">对比优化前后（已验证 10%+）</div>
+    </div>
+    <div class="kpi-card">
+      <div class="v">&gt;0.05</div>
+      <div class="lbl">PUE 改善</div>
+      <div class="desc">年度统计</div>
+    </div>
+    <div class="kpi-card">
+      <div class="v">&lt;30<span class="u">s</span></div>
+      <div class="lbl">策略推理延迟</div>
+      <div class="desc">端到端计时</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 13. ROADMAP ============ -->
+<section id="roadmap">
+  <span class="sec-eyebrow">13 · ROADMAP</span>
+  <h2 class="sec-title">近 · 中 · 远规划</h2>
+  <p class="sec-subtitle">从大区覆盖到全行业赋能，AI 原生范式覆盖越来越大的版图。</p>
+
+  <div class="roadmap reveal">
+    <div class="rm-card">
+      <div class="rm-period">
+        <span class="period-label">近期</span>
+        <span class="rm-year">2026 H2 — 2027</span>
+      </div>
+      <h4>大区机房覆盖</h4>
+      <ul>
+        <li>京津冀大区十多个机房批量铺开</li>
+        <li>长三角大区同步推进</li>
+        <li>单点 Skill → 大区规模化 (1→10→N)</li>
+        <li>双 Agent 多机房并行验证</li>
+      </ul>
+      <div class="rm-target">目标：大区十多个机房稳定运行</div>
+    </div>
+
+    <div class="rm-card">
+      <div class="rm-period">
+        <span class="period-label">中期</span>
+        <span class="rm-year">2027 — 2028</span>
+      </div>
+      <h4>全国覆盖 + 商业化</h4>
+      <ul>
+        <li>世纪互联全国机房全量铺开</li>
+        <li>覆盖在运 889MW + 在建 306MW</li>
+        <li>对接 10GW Hyperscale 2.0 规划</li>
+        <li>52 Skill 产品化，对外商业化输出</li>
+      </ul>
+      <div class="rm-target">目标：全国万 MW 级 + 产品化输出</div>
+    </div>
+
+    <div class="rm-card">
+      <div class="rm-period">
+        <span class="period-label">远期</span>
+        <span class="rm-year">2028+</span>
+      </div>
+      <h4>跨行业迁移</h4>
+      <ul>
+        <li>迁移至同类工厂暖通：半导体 / 制药 / 食品</li>
+        <li>迁移至公建暖通：商业综合体 / 医院 / 机场</li>
+        <li>暖通领域"AI 原生操作系统"</li>
+      </ul>
+      <div class="rm-target">目标：全行业赋能 · 万亿级市场</div>
+    </div>
+  </div>
+
+  <div style="margin-top: 48px; padding: 32px; background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(168,85,247,0.05)); border: 1px solid var(--border-strong); border-radius: 16px; text-align: center;">
+    <div style="font-size: 14px; letter-spacing: 2px; color: var(--cyan); margin-bottom: 16px;">EVOLUTION PATH</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; font-size: 16px; color: var(--text);">
+      <span style="padding: 8px 16px; background: rgba(0,212,255,0.1); border-radius: 100px;">单点验证</span>
+      <span style="color: var(--cyan);">→</span>
+      <span style="padding: 8px 16px; background: rgba(0,212,255,0.1); border-radius: 100px;">大区十多个机房</span>
+      <span style="color: var(--cyan);">→</span>
+      <span style="padding: 8px 16px; background: rgba(0,212,255,0.15); border-radius: 100px;">全国万 MW 级</span>
+      <span style="color: var(--cyan);">→</span>
+      <span style="padding: 8px 16px; background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(168,85,247,0.15)); border-radius: 100px; font-weight: 700;">工厂 + 公建暖通（万亿级）</span>
+    </div>
+    <div style="margin-top: 20px; font-size: 13px; color: var(--text-dim);">从 IDC 冷源出发，最终成为暖通领域的"AI 原生操作系统"，对接国家双碳战略</div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="ft-logo">AIDC 制冷特工 · AI 原生冷源智能体平台</div>
+  <div class="ft-sub">大模型驱动机器学习 · 1 周造全年 · 每日自进化 · 1 AI 盯 N 项目并行</div>
+  <div class="ft-meta">DWG-021 / R0 · © 2026 AIDC COOLING INTELLIGENCE</div>
+</footer>
+
+<script>
+  // ============ Particle background ============
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.vx = (Math.random() - 0.5) * 0.3;
+      this.vy = (Math.random() - 0.5) * 0.3;
+      this.r = Math.random() * 1.5 + 0.5;
+      this.color = Math.random() > 0.5 ? '#00d4ff' : '#4d9fff';
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+      if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = this.color;
+      ctx.fill();
+    }
+  }
+  for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+  function drawLines() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(0, 212, 255, ${0.15 * (1 - dist / 120)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    drawLines();
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  // ============ Reveal on scroll ============
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => io.observe(r));
+
+  // ============ Animated counters ============
+  const counters = document.querySelectorAll('[data-target]');
+  const cio = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const el = e.target;
+        const target = parseInt(el.dataset.target);
+        const duration = 1500;
+        const start = performance.now();
+        function step(now) {
+          const t = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = Math.floor(eased * target).toLocaleString();
+          if (t < 1) requestAnimationFrame(step);
+          else el.textContent = target.toLocaleString();
+        }
+        requestAnimationFrame(step);
+        cio.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => cio.observe(c));
+
+  // ============ Smooth scroll for nav ============
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+
+</body>
+</html>

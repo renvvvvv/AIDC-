@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AIDC 制冷特工 · 演示控制台</title>
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+--bg:#050b18;--bg2:#0a1628;--bg3:#122139;--panel:rgba(18,33,57,0.6);
+--bd:rgba(0,212,255,0.18);--bd2:rgba(0,212,255,0.4);
+--cy:#00d4ff;--cy2:#4d9fff;--or:#ff6b35;--gr:#10d97e;
+--ye:#fbbf24;--pu:#a855f7;--rd:#ef4444;
+--tx:#e6f0ff;--tx2:#8aa3c7;--tx3:#5a7395;
+}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased;}
+body{background-image:radial-gradient(ellipse at 20% 0%,rgba(0,212,255,0.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 100%,rgba(168,85,247,0.06) 0%,transparent 50%);}
+
+/* Layout */
+.console{display:grid;grid-template-rows:56px 1fr;height:100vh;}
+.body{display:flex;overflow:hidden;min-height:0;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:rgba(5,11,24,0.75);backdrop-filter:blur(20px);border-bottom:1px solid var(--bd);z-index:10;}
+.tb-brand{display:flex;align-items:center;gap:12px;}
+.tb-logo{width:34px;height:34px;filter:drop-shadow(0 0 10px rgba(0,212,255,0.5));}
+.tb-info{display:flex;flex-direction:column;}
+.tb-title{font-weight:800;font-size:15px;letter-spacing:0.5px;}
+.tb-sub{font-size:10px;color:var(--tx3);letter-spacing:2px;}
+.tb-search{flex:1;max-width:480px;margin:0 24px;display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(0,212,255,0.06);border:1px solid var(--bd);border-radius:8px;}
+.tb-search svg{width:16px;height:16px;color:var(--cy);flex-shrink:0;}
+.tb-search input{flex:1;background:transparent;border:none;outline:none;color:var(--cy);font-size:13px;}
+.tb-search input::placeholder{color:var(--tx3);}
+.tb-search kbd{font-family:inherit;font-size:10px;color:var(--tx3);padding:2px 6px;background:rgba(0,212,255,0.1);border-radius:3px;}
+.tb-tools{display:flex;align-items:center;gap:14px;}
+.app-switch{display:flex;gap:4px;padding:4px;background:rgba(0,212,255,0.06);border:1px solid var(--bd);border-radius:10px;margin:0 16px;}
+.app-switch a{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:700;color:var(--tx2);text-decoration:none;transition:all 0.2s;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.app-switch a:hover{color:var(--cy);background:rgba(0,212,255,0.08);}
+.app-switch a.active{color:var(--cy);background:linear-gradient(135deg,rgba(0,212,255,0.2),rgba(168,85,247,0.12));box-shadow:inset 0 0 0 1px var(--bd2);}
+.app-switch a svg{width:14px;height:14px;}
+.tb-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--tx2);cursor:pointer;position:relative;}
+.tb-icon:hover{background:rgba(0,212,255,0.1);color:var(--cy);}
+.tb-icon svg{width:18px;height:18px;}
+.tb-badge{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--rd);box-shadow:0 0 6px var(--rd);}
+.tb-status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gr);font-weight:600;}
+.tb-dot{width:7px;height:7px;border-radius:50%;background:var(--gr);box-shadow:0 0 8px var(--gr);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.tb-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--cy),var(--pu));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;cursor:pointer;}
+
+/* Sidebar */
+.sidebar{width:72px;background:rgba(5,11,24,0.6);backdrop-filter:blur(20px);border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:4px;flex-shrink:0;}
+.sb-btn{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--tx2);cursor:pointer;transition:all 0.2s;position:relative;}
+.sb-btn:hover{background:rgba(0,212,255,0.08);color:var(--cy);}
+.sb-btn.active{background:linear-gradient(135deg,rgba(0,212,255,0.2),rgba(168,85,247,0.12));color:var(--cy);box-shadow:inset 0 0 0 1px var(--bd2),0 0 16px rgba(0,212,255,0.2);}
+.sb-btn.active::before{content:'';position:absolute;left:-72px;top:50%;transform:translateY(-50%);width:3px;height:22px;background:var(--cy);border-radius:0 3px 3px 0;box-shadow:0 0 8px var(--cy);}
+.sb-btn svg{width:20px;height:20px;}
+.sb-tip{position:absolute;left:54px;top:50%;transform:translateY(-50%);padding:5px 10px;background:#0a1628;border:1px solid var(--bd2);border-radius:6px;font-size:11px;color:var(--cy);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 0.2s;z-index:200;}
+.sb-btn:hover .sb-tip{opacity:1;}
+.sb-divider{width:24px;height:1px;background:var(--bd);margin:6px 0;}
+.sb-spacer{flex:1;}
+
+/* Main area */
+.main{flex:1;overflow-y:auto;overflow-x:hidden;padding:0;}
+.main::-webkit-scrollbar{width:8px;}
+.main::-webkit-scrollbar-track{background:transparent;}
+.main::-webkit-scrollbar-thumb{background:rgba(0,212,255,0.2);border-radius:4px;}
+
+/* View routing */
+.view{display:none;padding:20px;min-height:100%;}
+.view.active{display:block;animation:fadeIn 0.3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Common */
+.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.page-title{font-size:22px;font-weight:800;letter-spacing:0.5px;}
+.page-sub{font-size:12px;color:var(--tx2);margin-top:4px;}
+.btn{padding:8px 14px;border-radius:8px;font-size:12px;font-weight:700;letter-spacing:0.5px;cursor:pointer;transition:all 0.2s;border:none;font-family:inherit;}
+.btn-primary{background:linear-gradient(135deg,var(--cy),#3b82f6);color:#fff;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,212,255,0.3);}
+.btn-ghost{background:rgba(0,212,255,0.06);color:var(--cy);border:1px solid var(--bd2);}
+.btn-ghost:hover{background:rgba(0,212,255,0.12);}
+.btn-danger{background:rgba(239,68,68,0.1);color:var(--rd);border:1px solid rgba(239,68,68,0.3);}
+.tag{padding:3px 8px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:0.5px;}
+.tag-cy{background:rgba(0,212,255,0.15);color:var(--cy);}
+.tag-gr{background:rgba(16,217,126,0.15);color:var(--gr);}
+.tag-ye{background:rgba(251,191,36,0.15);color:var(--ye);}
+.tag-or{background:rgba(255,107,53,0.15);color:var(--or);}
+.tag-rd{background:rgba(239,68,68,0.15);color:var(--rd);}
+.tag-pu{background:rgba(168,85,247,0.15);color:var(--pu);}
+
+/* Card */
+.card{background:var(--panel);border:1px solid var(--bd);border-radius:14px;padding:18px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,212,255,0.4),transparent);}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.card-title{font-size:13px;font-weight:700;color:var(--tx);text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:8px;}
+.card-title .dot{width:6px;height:6px;border-radius:50%;background:var(--cy);box-shadow:0 0 6px var(--cy);}
+
+/* KPI */
+.kpi{background:var(--panel);border:1px solid var(--bd);border-radius:14px;padding:18px;position:relative;overflow:hidden;}
+.kpi-label{font-size:11px;color:var(--tx3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.kpi-label .ic{width:6px;height:6px;border-radius:50%;background:var(--cy);}
+.kpi-value{font-family:'Courier New',monospace;font-size:32px;font-weight:900;color:var(--tx);line-height:1;letter-spacing:-1px;}
+.kpi-value .u{font-size:13px;color:var(--cy);margin-left:4px;font-weight:600;}
+.kpi-trend{margin-top:8px;font-size:11px;display:flex;align-items:center;gap:6px;}
+.kpi-trend .up{color:var(--gr);}
+.kpi-trend .dn{color:var(--rd);}
+.kpi-spark{position:absolute;bottom:0;left:0;right:0;height:32px;opacity:0.3;pointer-events:none;}
+
+/* Grid */
+.grid{display:grid;gap:14px;}
+.g-3{grid-template-columns:repeat(3,1fr);}
+.g-4{grid-template-columns:repeat(4,1fr);}
+.g-5{grid-template-columns:repeat(5,1fr);}
+.g-12{grid-template-columns:repeat(12,1fr);}
+@media (max-width:1100px){.g-5,.g-4,.g-3{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:700px){.g-5,.g-4,.g-3{grid-template-columns:1fr}}
+
+/* Chart */
+.chart{position:relative;height:100%;min-height:120px;}
+.chart canvas{width:100%;height:100%;display:block;}
+.chart-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:10px;color:var(--tx2);margin-top:8px;}
+.chart-legend .item{display:flex;align-items:center;gap:5px;}
+.chart-legend .dot{width:10px;height:3px;border-radius:2px;}
+
+/* Table */
+.table{width:100%;font-size:12px;}
+.table th{padding:10px 12px;text-align:left;font-weight:700;color:var(--tx2);font-size:10px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--bd);background:rgba(0,212,255,0.04);}
+.table td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.table tr:hover td{background:rgba(0,212,255,0.04);}
+
+/* Status indicator */
+.status{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;}
+.status .dot{width:7px;height:7px;border-radius:50%;}
+.status.ok .dot{background:var(--gr);box-shadow:0 0 6px var(--gr);}
+.status.warn .dot{background:var(--ye);box-shadow:0 0 6px var(--ye);}
+.status.err .dot{background:var(--rd);box-shadow:0 0 6px var(--rd);}
+.status.off .dot{background:var(--tx3);}
+
+/* Progress */
+.bar{height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--cy),var(--gr));}
+.bar-fill.warn{background:linear-gradient(90deg,var(--ye),var(--or));}
+.bar-fill.err{background:linear-gradient(90deg,var(--or),var(--rd));}
+
+/* Monitor specific */
+.equip-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));}
+.equip{background:rgba(0,212,255,0.04);border:1px solid var(--bd);border-radius:10px;padding:12px;cursor:pointer;transition:all 0.2s;}
+.equip:hover{border-color:var(--bd2);background:rgba(0,212,255,0.08);}
+.equip-name{font-size:12px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.equip-meta{font-size:10px;color:var(--tx3);margin-bottom:8px;}
+.equip-vals{display:grid;gap:4px;}
+.equip-val{display:flex;justify-content:space-between;font-size:11px;}
+.equip-val .k{color:var(--tx3);}
+.equip-val .v{font-family:'Courier New',monospace;color:var(--cy);font-weight:700;}
+
+/* AI chat */
+.chat-box{background:rgba(0,212,255,0.04);border:1px solid var(--bd);border-radius:10px;padding:14px;min-height:200px;max-height:400px;overflow-y:auto;}
+.chat-box::-webkit-scrollbar{width:4px;}
+.chat-box::-webkit-scrollbar-thumb{background:rgba(0,212,255,0.2);border-radius:2px;}
+.chat-msg{margin-bottom:14px;display:flex;gap:10px;}
+.chat-msg.user{flex-direction:row-reverse;}
+.chat-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;}
+.chat-msg.ai .chat-avatar{background:linear-gradient(135deg,var(--cy),var(--pu));color:#fff;}
+.chat-msg.user .chat-avatar{background:rgba(0,212,255,0.15);color:var(--cy);}
+.chat-content{max-width:80%;background:rgba(0,212,255,0.06);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;font-size:12px;line-height:1.6;}
+.chat-msg.user .chat-content{background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.3);}
+.chat-input{display:flex;gap:8px;margin-top:14px;}
+.chat-input input{flex:1;padding:10px 14px;background:rgba(0,212,255,0.06);border:1px solid var(--bd);border-radius:8px;color:var(--cy);font-size:13px;outline:none;font-family:inherit;}
+
+/* Settings */
+.set-tabs{display:flex;gap:6px;border-bottom:1px solid var(--bd);margin-bottom:20px;}
+.set-tab{padding:10px 16px;font-size:12px;font-weight:700;color:var(--tx2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.set-tab.active{color:var(--cy);border-bottom-color:var(--cy);}
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.set-row:last-child{border:none;}
+.set-row .lbl{font-size:13px;color:var(--tx);}
+.set-row .lbl small{display:block;color:var(--tx3);font-size:11px;margin-top:2px;font-weight:400;}
+.set-row input[type=text],.set-row input[type=number],.set-row select{padding:6px 10px;background:rgba(0,212,255,0.06);border:1px solid var(--bd);border-radius:6px;color:var(--cy);font-size:12px;outline:none;font-family:inherit;min-width:120px;}
+.set-row input[type=range]{width:160px;accent-color:var(--cy);}
+.toggle{position:relative;width:38px;height:20px;background:rgba(0,212,255,0.15);border-radius:10px;cursor:pointer;transition:all 0.2s;}
+.toggle::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;background:var(--tx3);border-radius:50%;transition:all 0.2s;}
+.toggle.on{background:rgba(0,212,255,0.3);}
+.toggle.on::after{left:20px;background:var(--cy);box-shadow:0 0 8px var(--cy);}
+
+/* Log entries */
+.log-entry{display:flex;gap:10px;padding:10px 12px;border-left:2px solid var(--cy);background:rgba(0,212,255,0.04);border-radius:0 8px 8px 0;margin-bottom:6px;}
+.log-entry.warn{border-left-color:var(--ye);background:rgba(251,191,36,0.04);}
+.log-entry.ai{border-left-color:var(--pu);background:rgba(168,85,247,0.04);}
+.log-entry.ok{border-left-color:var(--gr);background:rgba(16,217,126,0.04);}
+.log-icon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;background:rgba(0,212,255,0.15);}
+.log-entry.warn .log-icon{background:rgba(251,191,36,0.15);}
+.log-entry.ai .log-icon{background:rgba(168,85,247,0.15);}
+.log-entry.ok .log-icon{background:rgba(16,217,126,0.15);}
+.log-body{flex:1;font-size:12px;}
+.log-title{font-weight:700;color:var(--tx);}
+.log-meta{font-size:10px;color:var(--tx3);margin-top:2px;font-family:'Courier New',monospace;}
+
+/* Agent card */
+.agent-card{background:rgba(0,212,255,0.04);border:1px solid var(--bd);border-radius:10px;padding:12px;transition:all 0.2s;cursor:pointer;}
+.agent-card:hover{border-color:var(--bd2);background:rgba(0,212,255,0.08);}
+.agent-card.busy{border-left:3px solid var(--ye);}
+.agent-card.online{border-left:3px solid var(--gr);}
+.agent-card.offline{border-left:3px solid var(--tx3);}
+.agent-name{font-size:12px;font-weight:700;margin-bottom:4px;display:flex;justify-content:space-between;}
+.agent-meta{font-size:10px;color:var(--tx3);}
+
+/* Layout helpers */
+.row{display:flex;gap:14px;}
+.row > *{flex:1;}
+.gap-14{gap:14px;}
+.mt-14{margin-top:14px;}
+.mb-14{margin-bottom:14px;}
+.flex{display:flex;gap:8px;align-items:center;}
+
+/* Filter chips */
+.chips{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{padding:5px 12px;border-radius:16px;font-size:11px;font-weight:600;color:var(--tx2);background:rgba(0,212,255,0.04);border:1px solid var(--bd);cursor:pointer;transition:all 0.2s;}
+.chip:hover,.chip.active{color:var(--cy);background:rgba(0,212,255,0.12);border-color:var(--bd2);}
+
+</style>
+</head>
+<body>
+<div class="console">
+<div class="topbar">
+<div class="tb-brand">
+<svg class="tb-logo" viewBox="0 0 200 200">
+<defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00d4ff"/><stop offset="50%" stop-color="#4d9fff"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs>
+<ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="url(#lg)" stroke-width="8" transform="rotate(-20 100 100)"/>
+<ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="url(#lg)" stroke-width="6" transform="rotate(20 100 100)" opacity="0.6"/>
+<circle cx="100" cy="100" r="50" fill="none" stroke="url(#lg)" stroke-width="6"/>
+<ellipse cx="100" cy="100" rx="50" ry="18" fill="none" stroke="#00d4ff" stroke-width="3" opacity="0.7"/>
+<ellipse cx="100" cy="100" rx="18" ry="50" fill="none" stroke="#00d4ff" stroke-width="3" opacity="0.7"/>
+<circle cx="100" cy="100" r="14" fill="url(#lg)"/>
+<circle cx="100" cy="100" r="6" fill="#fff"/>
+</svg>
+<div class="tb-info"><div class="tb-title">AIDC 制冷特工</div><div class="tb-sub">COOLING AGENT · v2.4.1</div></div>
+</div>
+<div class="tb-search">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+<input type="text" placeholder="自然语言查询 · 如：昨天通州机房总能耗是多少？" />
+<kbd>⌘ K</kbd>
+</div>
+<div class="app-switch">
+<a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>产品展示</a>
+<a href="console.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>控制台演示</a>
+<a href="logos.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Logo 设计</a>
+</div>
+<div class="tb-tools">
+<div class="tb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6M12 16v6M4.93 4.93l4.24 4.24M14.83 14.83l4.24 4.24M2 12h6M16 12h6M4.93 19.07l4.24-4.24M14.83 9.17l4.24-4.24"/></svg></div>
+<div class="tb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="tb-badge"></span></div>
+<div class="tb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+<div class="tb-status"><span class="tb-dot"></span> LIVE</div>
+<div class="tb-avatar">OP</div>
+</div>
+</div>
+<div class="body">
+<div class="sidebar">
+<div class="sb-btn active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="sb-tip">总览 Dashboard</span></div>
+<div class="sb-btn" data-view="monitor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg><span class="sb-tip">实时监测 Monitor</span></div>
+<div class="sb-btn" data-view="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6M12 17v6M4.22 4.22l4.24 4.24M15.54 15.54l4.24 4.24M1 12h6M17 12h6M4.22 19.78l4.24-4.24M15.54 8.46l4.24-4.24"/></svg><span class="sb-tip">AI 控制 AI Control</span></div>
+<div class="sb-btn" data-view="energy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><span class="sb-tip">能耗 Energy</span></div>
+<div class="sb-btn" data-view="alarm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="sb-tip">告警 Alarms</span></div>
+<div class="sb-btn" data-view="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span class="sb-tip">日志 Logs</span></div>
+<div class="sb-btn" data-view="knowledge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="sb-tip">知识库 Knowledge</span></div>
+<div class="sb-btn" data-view="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg><span class="sb-tip">智能体 Agents</span></div>
+<div class="sb-spacer"></div>
+<div class="sb-divider"></div>
+<div class="sb-btn" data-view="setting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="sb-tip">设置 Settings</span></div>
+</div>
+<div class="main">
+<section data-view="overview" class="view active">
+<div class="page-head">
+<div><div class="page-title">总览 Dashboard</div><div class="page-sub">AIDC 制冷特工 · 全局态势 · 实时同步</div></div>
+<div class="flex">
+<span class="tag tag-gr">● LIVE</span>
+<span class="tag tag-cy">2026-06-29 12:43:18</span>
+<button class="btn btn-ghost">📥 导出报表</button>
+</div>
+</div>
+
+<div class="grid g-5 mb-14">
+<div class="kpi"><div class="kpi-label"><span class="ic"></span>今日节电</div><div class="kpi-value">12,840<span class="u">kWh</span></div><div class="kpi-trend"><span class="up">▲</span> +18.2% 较昨日</div><canvas class="kpi-spark" id="sp1"></canvas></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#10d97e"></span>整机能效</div><div class="kpi-value">1.18<span class="u">PUE</span></div><div class="kpi-trend"><span class="up">▼</span> -0.04 优于设计</div><canvas class="kpi-spark" id="sp2"></canvas></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#ff6b35"></span>冷机COP</div><div class="kpi-value">5.42</div><div class="kpi-trend"><span class="up">▲</span> +0.18 AI 优化</div><canvas class="kpi-spark" id="sp3"></canvas></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#a855f7"></span>CLF节能率</div><div class="kpi-value">16.8<span class="u">%</span></div><div class="kpi-trend"><span class="up">▲</span> +2.3% 持续优化</div><canvas class="kpi-spark" id="sp4"></canvas></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#fbbf24"></span>在线智能体</div><div class="kpi-value">67<span class="u">/67</span></div><div class="kpi-trend"><span class="up">●</span> 4 区域 · 60 楼栋</div><canvas class="kpi-spark" id="sp5"></canvas></div>
+</div>
+
+<div class="row mb-14">
+<div class="card" style="flex:1.6">
+<div class="card-head"><div class="card-title"><span class="dot"></span> 实时运行曲线 · 24h</div>
+<div class="flex"><span class="tag tag-cy">冷冻水</span><span class="tag tag-or">冷却水</span><span class="tag tag-gr">COP</span></div></div>
+<div class="chart" style="height:240px"><canvas id="ch-main"></canvas></div>
+</div>
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#10d97e"></span> 系统健康度</div><span class="tag tag-gr">健康</span></div>
+<div class="chart" style="height:140px"><canvas id="ch-gauge"></canvas></div>
+<div class="mt-14">
+<div class="set-row" style="padding:6px 0"><span class="lbl">冷机效率</span><div class="bar" style="width:100px"><div class="bar-fill" style="width:92%"></div></div><span style="color:var(--gr);font-family:monospace;font-weight:700">92%</span></div>
+<div class="set-row" style="padding:6px 0"><span class="lbl">泵效率</span><div class="bar" style="width:100px"><div class="bar-fill" style="width:85%"></div></div><span style="color:var(--gr);font-family:monospace;font-weight:700">85%</span></div>
+<div class="set-row" style="padding:6px 0"><span class="lbl">塔效率</span><div class="bar" style="width:100px"><div class="bar-fill warn" style="width:78%"></div></div><span style="color:var(--ye);font-family:monospace;font-weight:700">78%</span></div>
+</div>
+</div>
+</div>
+
+<div class="row">
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#a855f7"></span> AI 实时活动流</div>
+<span class="tag tag-pu">3.5s 周期</span></div>
+<div style="max-height:280px;overflow-y:auto" id="ai-stream"></div>
+</div>
+<div class="card" style="flex:1.5">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#ff6b35"></span> 全国机房态势</div>
+<div class="flex"><span class="status ok"><span class="dot"></span>正常 60</span><span class="status warn"><span class="dot"></span>预警 5</span><span class="status err"><span class="dot"></span>异常 2</span></div></div>
+<div class="chart" style="height:240px"><canvas id="ch-map"></canvas></div>
+</div>
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#fbbf24"></span> 最新告警</div>
+<span class="tag tag-ye">3 NEW</span></div>
+<div style="max-height:280px;overflow-y:auto" id="alarms-stream"></div>
+</div>
+</div>
+</section>
+<section data-view="monitor" class="view">
+<div class="page-head">
+<div><div class="page-title">实时监测 Monitor</div><div class="page-sub">20+ 测点 · 10秒采集 · 设备级时序数据</div></div>
+<div class="flex">
+<span class="tag tag-gr">● LIVE</span>
+<button class="btn btn-ghost">⏸ 暂停</button>
+<button class="btn btn-ghost">📊 导出</button>
+<button class="btn btn-primary">⚙ 配置</button>
+</div>
+</div>
+
+<div class="grid g-5 mb-14">
+<div class="kpi"><div class="kpi-label"><span class="ic"></span>总冷量</div><div class="kpi-value">1,240<span class="u">RT</span></div><div class="kpi-trend"><span class="up">▲</span> +5.2% vs 设计</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#10d97e"></span>冷冻水流量</div><div class="kpi-value">3,820<span class="u">m³/h</span></div><div class="kpi-trend"><span class="up">●</span> 稳定</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#ff6b35"></span>总功率</div><div class="kpi-value">2.85<span class="u">MW</span></div><div class="kpi-trend"><span class="up">▼</span> -3.1% AI 优化</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#a855f7"></span>运行设备</div><div class="kpi-value">5/6</div><div class="kpi-trend"><span class="up">●</span> CH-03 备用</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#fbbf24"></span>采样频率</div><div class="kpi-value">10<span class="u">s</span></div><div class="kpi-trend"><span class="up">●</span> 20+ 测点</div></div>
+</div>
+
+<div class="row mb-14">
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot"></span> 冷冻水温度 · 24h</div><span class="tag tag-cy">目标 7.0°C</span></div>
+<div class="chart" style="height:160px"><canvas id="m1"></canvas></div>
+</div>
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#ff6b35"></span> 冷却水温度 · 24h</div><span class="tag tag-or">湿球依赖</span></div>
+<div class="chart" style="height:160px"><canvas id="m2"></canvas></div>
+</div>
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#10d97e"></span> COP · 24h</div><span class="tag tag-gr">↑ 提升</span></div>
+<div class="chart" style="height:160px"><canvas id="m3"></canvas></div>
+</div>
+</div>
+
+<div class="card mb-14">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#a855f7"></span> 多设备实时曲线</div>
+<div class="flex">
+<span class="tag tag-cy">CH-01</span><span class="tag tag-or">CH-02</span><span class="tag tag-gr">CH-03</span><span class="tag tag-pu">总负荷</span>
+</div></div>
+<div class="chart" style="height:200px"><canvas id="m4"></canvas></div>
+</div>
+
+<div class="card">
+<div class="card-head"><div class="card-title"><span class="dot"></span> 设备实时状态 · 11 台</div>
+<div class="chips">
+<span class="chip active">全部</span>
+<span class="chip">冷机 (3)</span>
+<span class="chip">冷却塔 (4)</span>
+<span class="chip">水泵 (4)</span>
+</div></div>
+<div class="equip-grid" id="equip-list"></div>
+</div>
+</section>
+<section data-view="ai" class="view">
+<div class="page-head">
+<div><div class="page-title">AI 控制 AI Control</div><div class="page-sub">自然语言交互 · 暖通 Agent · 算法 Agent · 策略审批</div></div>
+<div class="flex">
+<span class="tag tag-gr">● GLM 5.2</span>
+<span class="tag tag-cy">12 模型在线</span>
+<button class="btn btn-ghost">📋 操作日志</button>
+</div>
+</div>
+
+<div class="row mb-14">
+<div class="card" style="flex:1.4">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#a855f7"></span> AI 对话 · 自然语言交互</div>
+<div class="flex"><span class="tag tag-pu">Agent: 暖通 + 算法</span></div></div>
+<div class="chat-box">
+<div class="chat-msg ai">
+<div class="chat-avatar">AI</div>
+<div class="chat-content">你好！我是 AIDC 制冷特工。当前系统健康度 88/100，已检测到 5 项稳态条件满足，可以输出节能策略。<br><br>我可以帮你：<br>• 查询实时数据（"过去一小时冷冻水温度"）<br>• 分析异常（"为什么 B 栋水泵效率下降？"）<br>• 生成策略（"优化今晚的冷机组合"）<br>• 调取文档（"GB 50174 对冷冻水温度的要求"）</div>
+</div>
+<div class="chat-msg user">
+<div class="chat-avatar">OP</div>
+<div class="chat-content">昨天通州机房总能耗多少？相比基准下降了多少？</div>
+</div>
+<div class="chat-msg ai">
+<div class="chat-avatar">AI</div>
+<div class="chat-content">查询完毕，通州机房昨日能耗情况：<br><br>• 2026-06-28 总能耗：<b style="color:var(--cy)">68,420 kWh</b><br>• 基准能耗（无 AI 优化）：76,800 kWh<br>• 实际节省：<b style="color:var(--gr)">8,380 kWh（10.9%）</b><br>• 主要贡献：PSO 冷机组合优化（5,820 kWh）<br><br>建议查看「能耗」模块的详细报告。</div>
+</div>
+<div class="chat-msg user">
+<div class="chat-avatar">OP</div>
+<div class="chat-content">分析 B 栋水泵效率下降的原因</div>
+</div>
+<div class="chat-msg ai">
+<div class="chat-avatar">AI</div>
+<div class="chat-content">已调用 RAG 知识库 + 根因推理：<br><br>• <b style="color:var(--ye)">初步诊断：过滤器堵塞</b>（置信度 78%）<br>• 依据：流量正常 + 扬程偏低 + 功率略升 + 同类案例 3 起<br>• 建议动作：派单清洗 Y 型过滤器，预计耗时 30min<br>• 是否自动派单？回复"派单"即可执行</div>
+</div>
+</div>
+<div class="chat-input">
+<input type="text" placeholder="输入指令或问题..." />
+<button class="btn btn-primary">发送 ➤</button>
+</div>
+</div>
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#a855f7"></span> 双 Agent 协作状态</div></div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="padding:14px;background:rgba(0,212,255,0.06);border-radius:10px;border-left:3px solid var(--cy)">
+<div style="display:flex;justify-content:space-between;margin-bottom:6px">
+<div style="font-weight:700;font-size:13px">暖通 Agent</div>
+<span class="status ok"><span class="dot"></span>运行中</span>
+</div>
+<div style="font-size:11px;color:var(--tx2);line-height:1.6">专业判断 + 根因推理<br>RAG 检索: ASHRAE 故障库<br>当前任务: 2 个稳态监测中</div>
+</div>
+<div style="padding:14px;background:rgba(168,85,247,0.06);border-radius:10px;border-left:3px solid var(--pu)">
+<div style="display:flex;justify-content:space-between;margin-bottom:6px">
+<div style="font-weight:700;font-size:13px">算法 Agent</div>
+<span class="status ok"><span class="dot"></span>运行中</span>
+</div>
+<div style="font-size:11px;color:var(--tx2);line-height:1.6">自主建模 + 策略寻优<br>当前: PSO 第 247 代<br>收敛度: 96.4%</div>
+</div>
+<div style="padding:14px;background:rgba(255,107,53,0.06);border-radius:10px;border-left:3px solid var(--or)">
+<div style="display:flex;justify-content:space-between;margin-bottom:6px">
+<div style="font-weight:700;font-size:13px">ReAct 循环</div>
+<span class="status warn"><span class="dot"></span>迭代中</span>
+</div>
+<div style="font-size:11px;color:var(--tx2);line-height:1.6">Reason → Act → Observe<br>当前模型: LSTM (R²=0.91)<br>不满意时切换: PINN / XGBoost</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card mb-14">
+<div class="card-head"><div class="card-title"><span class="dot"></span> 待审批策略 · 3 条</div>
+<button class="btn btn-ghost">📜 历史</button></div>
+<table class="table">
+<thead><tr><th>#</th><th>策略名称</th><th>生成 Agent</th><th>预期节能</th><th>风险</th><th>状态</th><th>操作</th></tr></thead>
+<tbody>
+<tr><td style="color:var(--tx3)">#1024</td><td><b>冷机组合优化</b><br><small style="color:var(--tx3)">5 台冷机协同运行</small></td><td><span class="tag tag-or">算法 · PSO</span></td><td><b style="color:var(--gr)">-18.2%</b></td><td><span class="tag tag-gr">低</span></td><td><span class="status warn"><span class="dot"></span>待审</span></td><td><button class="btn btn-primary" style="padding:4px 10px;font-size:11px">✓ 批准</button> <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px">拒绝</button></td></tr>
+<tr><td style="color:var(--tx3)">#1023</td><td><b>冷却塔风机调度</b><br><small style="color:var(--tx3)">CT-02 提速 12%</small></td><td><span class="tag tag-cy">暖通</span></td><td><b style="color:var(--gr)">-4.8%</b></td><td><span class="tag tag-gr">低</span></td><td><span class="status warn"><span class="dot"></span>待审</span></td><td><button class="btn btn-primary" style="padding:4px 10px;font-size:11px">✓ 批准</button> <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px">拒绝</button></td></tr>
+<tr><td style="color:var(--tx3)">#1022</td><td><b>冷冻水阀 V-12 调节</b><br><small style="color:var(--tx3)">开度 65% → 58%</small></td><td><span class="tag tag-cy">暖通</span></td><td><b style="color:var(--gr)">COP+0.08</b></td><td><span class="tag tag-gr">低</span></td><td><span class="status warn"><span class="dot"></span>待审</span></td><td><button class="btn btn-primary" style="padding:4px 10px;font-size:11px">✓ 批准</button> <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px">拒绝</button></td></tr>
+<tr><td style="color:var(--tx3)">#1021</td><td><b>冷机负载切换</b><br><small style="color:var(--tx3)">CH-02 → CH-01</small></td><td><span class="tag tag-or">算法 · PSO</span></td><td><b style="color:var(--gr)">-2.1%</b></td><td><span class="tag tag-gr">低</span></td><td><span class="status ok"><span class="dot"></span>已下发</span></td><td><small style="color:var(--gr)">✓ 已执行</small></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="row">
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#10d97e"></span> 模型库 · 12 在线</div></div>
+<div style="display:grid;gap:8px">
+<div class="set-row" style="padding:8px 0"><span class="lbl">PINN 物理神经网络</span><span style="font-family:monospace;color:var(--gr)">R²=0.91</span></div>
+<div class="set-row" style="padding:8px 0"><span class="lbl">LSTM 负荷预测</span><span style="font-family:monospace;color:var(--gr)">R²=0.91</span></div>
+<div class="set-row" style="padding:8px 0"><span class="lbl">CNN-LSTM</span><span style="font-family:monospace;color:var(--cy)">R²=0.89</span></div>
+<div class="set-row" style="padding:8px 0"><span class="lbl">XGBoost 异常检测</span><span style="font-family:monospace;color:var(--cy)">F1=0.94</span></div>
+<div class="set-row" style="padding:8px 0"><span class="lbl">PSO 策略寻优</span><span style="font-family:monospace;color:var(--pu)">247 代</span></div>
+<div class="set-row" style="padding:8px 0"><span class="lbl">PPO 强化学习</span><span style="font-family:monospace;color:var(--pu)">1,872 ep</span></div>
+</div>
+</div>
+<div class="card" style="flex:1.2">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#a855f7"></span> RAG 检索日志</div>
+<span class="tag tag-pu">2,381 调用</span></div>
+<div style="max-height:240px;overflow-y:auto">
+<div class="log-entry"><div class="log-icon">📚</div><div class="log-body"><div class="log-title">RAG · 故障诊断</div><div class="log-meta">query: B 栋水泵效率下降 → ASHRAE RP-1043 · 命中 #23</div></div></div>
+<div class="log-entry"><div class="log-icon">📚</div><div class="log-body"><div class="log-title">RAG · 设备手册</div><div class="log-meta">query: CH-03 油温上限 → 厂商手册 · 68°C</div></div></div>
+<div class="log-entry ok"><div class="log-icon">✓</div><div class="log-body"><div class="log-title">RAG · 国标合规</div><div class="log-meta">query: 冷冻水温度国标 → GB 50174-2017</div></div></div>
+<div class="log-entry"><div class="log-icon">📚</div><div class="log-body"><div class="log-title">RAG · 论文参考</div><div class="log-meta">query: PINN 暖通 → ICLR 2024 · 3 篇</div></div></div>
+<div class="log-entry ok"><div class="log-icon">✓</div><div class="log-body"><div class="log-title">RAG · 案例库</div><div class="log-meta">query: 类似故障 → 历史案例 #12, #45</div></div></div>
+</div>
+</div>
+</div>
+</section>
+<section data-view="energy" class="view">
+<div class="page-head">
+<div><div class="page-title">能耗分析 Energy</div><div class="page-sub">分项能耗 · 时段对比 · 节能归因 · 成本节省</div></div>
+<div class="flex">
+<select style="background:rgba(0,212,255,0.06);color:var(--cy);border:1px solid var(--bd);padding:6px 10px;border-radius:6px;font-size:11px">
+<option>今日</option>
+<option>本周</option>
+<option>本月</option>
+<option>本年</option>
+</select>
+<button class="btn btn-ghost">📥 导出</button>
+</div>
+</div>
+
+<div class="grid g-5 mb-14">
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#a855f7"></span>今日总能耗</div><div class="kpi-value">68,400<span class="u">kWh</span></div><div class="kpi-trend"><span class="up">▼</span> -12,840 节能</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#10d97e"></span>CLF节能率</div><div class="kpi-value">16.8<span class="u">%</span></div><div class="kpi-trend"><span class="up">▲</span> +2.3%</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic"></span>碳减排</div><div class="kpi-value">10.27<span class="u">tCO₂</span></div><div class="kpi-trend"><span class="up">▲</span> +15% 双碳</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#ff6b35"></span>电费节省</div><div class="kpi-value">¥9,628</div><div class="kpi-trend"><span class="up">▲</span> +¥1,840</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#fbbf24"></span>年累计</div><div class="kpi-value">¥286<span class="u">万</span></div><div class="kpi-trend"><span class="up">▲</span> +18% YoY</div></div>
+</div>
+
+<div class="row mb-14">
+<div class="card" style="flex:1.5">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#a855f7"></span> 24h 能耗分布</div>
+<div class="flex"><span class="tag tag-cy">冷机</span><span class="tag tag-or">冷却塔</span><span class="tag tag-pu">水泵</span></div></div>
+<div class="chart" style="height:220px"><canvas id="e1"></canvas></div>
+</div>
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot"></span> 分项占比</div></div>
+<div class="chart" style="height:220px"><canvas id="e2"></canvas></div>
+</div>
+</div>
+
+<div class="card mb-14">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#10d97e"></span> 节能效果 · TOP 5 来源</div>
+<span class="tag tag-gr">今日节省 12,840 kWh</span></div>
+<table class="table">
+<thead><tr><th>#</th><th>节能动作</th><th>来源</th><th>节省</th><th>占比</th><th>效果</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><b>PSO 冷机组合优化</b><br><small style="color:var(--tx3)">5 台冷机协同运行 · 负荷均衡</small></td><td><span class="tag tag-or">算法 Agent</span></td><td><b style="color:var(--gr)">-5,820 kWh</b></td><td>45.3%</td><td><div class="bar" style="width:120px"><div class="bar-fill" style="width:100%"></div></div></td></tr>
+<tr><td>2</td><td><b>冷冻水泵变频</b><br><small style="color:var(--tx3)">45Hz 工频优化</small></td><td><span class="tag tag-or">算法 Agent</span></td><td><b style="color:var(--gr)">-2,840 kWh</b></td><td>22.1%</td><td><div class="bar" style="width:120px"><div class="bar-fill" style="width:49%"></div></div></td></tr>
+<tr><td>3</td><td><b>CH-03 备用节能</b><br><small style="color:var(--tx3)">负载转移至 CH-01</small></td><td><span class="tag tag-cy">暖通 Agent</span></td><td><b style="color:var(--gr)">-1,680 kWh</b></td><td>13.1%</td><td><div class="bar" style="width:120px"><div class="bar-fill" style="width:29%"></div></div></td></tr>
+<tr><td>4</td><td><b>冷却塔风机调度</b><br><small style="color:var(--tx3)">变频 + 智能启停</small></td><td><span class="tag tag-cy">暖通 Agent</span></td><td><b style="color:var(--gr)">-1,520 kWh</b></td><td>11.8%</td><td><div class="bar" style="width:120px"><div class="bar-fill" style="width:26%"></div></div></td></tr>
+<tr><td>5</td><td><b>冷冻水阀 V-12 调节</b><br><small style="color:var(--tx3)">开度 65% → 58%</small></td><td><span class="tag tag-cy">暖通 Agent</span></td><td><b style="color:var(--gr)">-980 kWh</b></td><td>7.6%</td><td><div class="bar" style="width:120px"><div class="bar-fill" style="width:17%"></div></div></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="row">
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#fbbf24"></span> 成本节省 · 7 天</div></div>
+<div class="chart" style="height:200px"><canvas id="e3"></canvas></div>
+</div>
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#a855f7"></span> 区域能耗排名</div></div>
+<table class="table">
+<thead><tr><th>排名</th><th>区域</th><th>能耗</th><th>节能</th></tr></thead>
+<tbody>
+<tr><td>🥇</td><td>通州 · 京津冀</td><td>28,420 kWh</td><td><span class="tag tag-gr">-18.2%</span></td></tr>
+<tr><td>🥈</td><td>上海 · 长三角</td><td>24,180 kWh</td><td><span class="tag tag-gr">-16.4%</span></td></tr>
+<tr><td>🥉</td><td>深圳 · 大湾区</td><td>9,840 kWh</td><td><span class="tag tag-gr">-14.8%</span></td></tr>
+<tr><td>4</td><td>成都 · 西部</td><td>5,960 kWh</td><td><span class="tag tag-ye">-12.1%</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section data-view="alarm" class="view">
+<div class="page-head">
+<div><div class="page-title">告警管理 Alarms</div><div class="page-sub">实时告警 · 历史回溯 · AI 诊断 · 闭环处理</div></div>
+<div class="flex">
+<button class="btn btn-ghost">📋 告警规则</button>
+<button class="btn btn-primary">+ 新增规则</button>
+</div>
+</div>
+
+<div class="grid g-5 mb-14">
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#fbbf24"></span>活动告警</div><div class="kpi-value">12<span class="u">条</span></div><div class="kpi-trend"><span class="up">▲</span> +3 较昨日</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#10d97e"></span>已处理</div><div class="kpi-value">847<span class="u">条</span></div><div class="kpi-trend"><span class="up">▲</span> 98.6% 处理率</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#ef4444"></span>严重</div><div class="kpi-value">2<span class="u">条</span></div><div class="kpi-trend"><span class="up">●</span> 已派单</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#a855f7"></span>平均响应</div><div class="kpi-value">3.2<span class="u">min</span></div><div class="kpi-trend"><span class="up">▼</span> -0.8min</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#ff6b35"></span>误报率</div><div class="kpi-value">1.4<span class="u">%</span></div><div class="kpi-trend"><span class="up">▼</span> -0.6%</div></div>
+</div>
+
+<div class="card mb-14">
+<div class="card-head"><div class="card-title"><span class="dot"></span> 告警列表 · 活动</div>
+<div class="chips">
+<span class="chip active">全部 (12)</span>
+<span class="chip">严重 (2)</span>
+<span class="chip">警告 (5)</span>
+<span class="chip">信息 (5)</span>
+</div></div>
+<table class="table">
+<thead><tr><th>级别</th><th>告警内容</th><th>设备/位置</th><th>AI 诊断</th><th>触发时间</th><th>状态</th><th>操作</th></tr></thead>
+<tbody>
+<tr><td><span class="tag tag-rd">严重</span></td><td><b>C 区冷却塔风机温度异常</b><br><small style="color:var(--tx3)">CT-03 温度突升 8°C → 73°C</small></td><td>C 区 / CT-03</td><td><span style="color:var(--tx2);font-size:11px">已切换至 CT-02 备机</span></td><td><span style="font-family:monospace;color:var(--tx3)">12:30:15</span></td><td><span class="status warn"><span class="dot"></span>处理中</span></td><td><button class="btn btn-ghost" style="padding:4px 10px;font-size:11px">查看</button></td></tr>
+<tr><td><span class="tag tag-rd">严重</span></td><td><b>主电源 N+1 冗余丢失</b><br><small style="color:var(--tx3)">UPS-2 旁路运行</small></td><td>高压配电室</td><td><span style="color:var(--tx2);font-size:11px">建议人工核查 ATS</span></td><td><span style="font-family:monospace;color:var(--tx3)">12:18:42</span></td><td><span class="status err"><span class="dot"></span>待处理</span></td><td><button class="btn btn-ghost" style="padding:4px 10px;font-size:11px">查看</button></td></tr>
+<tr><td><span class="tag tag-ye">警告</span></td><td><b>B 栋冷冻水泵偏离高效区</b><br><small style="color:var(--tx3)">效率 65% &lt; 阈值 70%</small></td><td>B 栋 / P-03</td><td><span style="color:var(--tx2);font-size:11px">初步判定：过滤器堵塞</span></td><td><span style="font-family:monospace;color:var(--tx3)">12:43:02</span></td><td><span class="status warn"><span class="dot"></span>已派单</span></td><td><button class="btn btn-ghost" style="padding:4px 10px;font-size:11px">查看</button></td></tr>
+<tr><td><span class="tag tag-ye">警告</span></td><td><b>A 区冷机油温偏高</b><br><small style="color:var(--tx3)">油温 68°C &gt; 预警 65°C</small></td><td>A 区 / CH-01</td><td><span style="color:var(--tx2);font-size:11px">已启动诊断流程</span></td><td><span style="font-family:monospace;color:var(--tx3)">11:55:28</span></td><td><span class="status ok"><span class="dot"></span>已确认</span></td><td><button class="btn btn-ghost" style="padding:4px 10px;font-size:11px">查看</button></td></tr>
+<tr><td><span class="tag tag-ye">警告</span></td><td><b>冷冻水供水温度偏差</b><br><small style="color:var(--tx3)">7.4°C vs 目标 7.0°C</small></td><td>主回路</td><td><span style="color:var(--tx2);font-size:11px">调节中（阀 V-08）</span></td><td><span style="font-family:monospace;color:var(--tx3)">11:32:10</span></td><td><span class="status ok"><span class="dot"></span>已恢复</span></td><td><button class="btn btn-ghost" style="padding:4px 10px;font-size:11px">查看</button></td></tr>
+<tr><td><span class="tag tag-cy">信息</span></td><td><b>PINN 仿真数据已更新</b><br><small style="color:var(--tx3)">全年 8760h 仿真完成</small></td><td>数据中心</td><td><span style="color:var(--tx2);font-size:11px">偏差 3.8% &lt; 阈值 5%</span></td><td><span style="font-family:monospace;color:var(--tx3)">12:38:18</span></td><td><span class="status ok"><span class="dot"></span>已确认</span></td><td><button class="btn btn-ghost" style="padding:4px 10px;font-size:11px">查看</button></td></tr>
+<tr><td><span class="tag tag-cy">信息</span></td><td><b>LSTM 负荷预测已刷新</b><br><small style="color:var(--tx3)">R² = 0.91</small></td><td>预测模型</td><td><span style="color:var(--tx2);font-size:11px">未来 24h 预测置信度 0.92</span></td><td><span style="font-family:monospace;color:var(--tx3)">12:00:00</span></td><td><span class="status ok"><span class="dot"></span>正常</span></td><td><button class="btn btn-ghost" style="padding:4px 10px;font-size:11px">查看</button></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="row">
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#10d97e"></span> 处理工作流</div></div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="padding:12px;background:rgba(0,212,255,0.06);border-left:3px solid var(--cy);border-radius:8px">
+<div style="font-size:11px;color:var(--tx3)">阶段 1</div>
+<div style="font-weight:700;margin-top:2px">AI 自动识别 + 根因推理</div>
+<div style="font-size:11px;color:var(--tx2);margin-top:4px">暖通 Agent 调用 RAG 知识库，匹配历史案例</div>
+</div>
+<div style="padding:12px;background:rgba(168,85,247,0.06);border-left:3px solid var(--pu);border-radius:8px">
+<div style="font-size:11px;color:var(--tx3)">阶段 2</div>
+<div style="font-weight:700;margin-top:2px">人工确认（严重告警）</div>
+<div style="font-size:11px;color:var(--tx2);margin-top:4px">操作员通过飞书收到通知，确认或转派</div>
+</div>
+<div style="padding:12px;background:rgba(16,217,126,0.06);border-left:3px solid var(--gr);border-radius:8px">
+<div style="font-size:11px;color:var(--tx3)">阶段 3</div>
+<div style="font-weight:700;margin-top:2px">自动派单 + 维修跟踪</div>
+<div style="font-size:11px;color:var(--tx2);margin-top:4px">CMDB 自动派单，跟踪维修进度直至关闭</div>
+</div>
+</div>
+</div>
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#a855f7"></span> 告警统计 · 7 天</div></div>
+<div class="chart" style="height:200px"><canvas id="a1"></canvas></div>
+<div style="margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:11px">
+<div style="padding:8px;background:rgba(239,68,68,0.08);border-radius:6px;text-align:center"><div style="color:var(--rd);font-weight:700;font-size:18px;font-family:monospace">8</div><div style="color:var(--tx3)">严重</div></div>
+<div style="padding:8px;background:rgba(251,191,36,0.08);border-radius:6px;text-align:center"><div style="color:var(--ye);font-weight:700;font-size:18px;font-family:monospace">42</div><div style="color:var(--tx3)">警告</div></div>
+<div style="padding:8px;background:rgba(0,212,255,0.08);border-radius:6px;text-align:center"><div style="color:var(--cy);font-weight:700;font-size:18px;font-family:monospace">186</div><div style="color:var(--tx3)">信息</div></div>
+</div>
+</div>
+</div>
+</section>
+<section data-view="log" class="view">
+<div class="page-head">
+<div><div class="page-title">操作日志 Logs</div><div class="page-sub">系统事件 · Agent 决策 · 用户操作 · 全量审计</div></div>
+<div class="flex">
+<select style="background:rgba(0,212,255,0.06);color:var(--cy);border:1px solid var(--bd);padding:6px 10px;border-radius:6px;font-size:11px">
+<option>最近 1 小时</option>
+<option selected>最近 24 小时</option>
+<option>最近 7 天</option>
+</select>
+<button class="btn btn-ghost">📥 导出 CSV</button>
+</div>
+</div>
+
+<div class="grid g-5 mb-14">
+<div class="kpi"><div class="kpi-label"><span class="ic"></span>今日事件</div><div class="kpi-value">4,128<span class="u">条</span></div><div class="kpi-trend"><span class="up">▲</span> +8% 较昨日</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#10d97e"></span>系统事件</div><div class="kpi-value">2,847</div><div class="kpi-trend"><span class="up">●</span> 自动采集</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#a855f7"></span>用户操作</div><div class="kpi-value">128</div><div class="kpi-trend"><span class="up">●</span> 12 用户</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#ff6b35"></span>Agent 决策</div><div class="kpi-value">1,153</div><div class="kpi-trend"><span class="up">▲</span> +12%</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#fbbf24"></span>错误率</div><div class="kpi-value">0.3<span class="u">%</span></div><div class="kpi-trend"><span class="up">▼</span> -0.1%</div></div>
+</div>
+
+<div class="card mb-14">
+<div class="card-head">
+<div class="card-title"><span class="dot"></span> 日志流</div>
+<div class="chips">
+<span class="chip active">全部</span>
+<span class="chip">SYSTEM</span>
+<span class="chip">AGENT</span>
+<span class="chip">USER</span>
+<span class="chip">ALARM</span>
+<span class="chip">STRATEGY</span>
+</div></div>
+<div class="tb-search" style="display:flex;gap:8px;margin-bottom:12px">
+<input type="text" placeholder="🔍 搜索日志内容、来源、级别..." style="flex:1;padding:10px 14px;background:rgba(0,212,255,0.06);border:1px solid var(--bd);border-radius:8px;color:var(--cy);font-size:13px;outline:none" />
+<button class="btn btn-primary">搜索</button>
+</div>
+<div id="log-list" style="max-height:600px;overflow-y:auto"></div>
+</div>
+
+<div class="row">
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#a855f7"></span> 来源分布</div></div>
+<div class="chart" style="height:200px"><canvas id="l1"></canvas></div>
+</div>
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#10d97e"></span> 级别趋势 · 7天</div></div>
+<div class="chart" style="height:200px"><canvas id="l2"></canvas></div>
+</div>
+</div>
+</section>
+<section data-view="knowledge" class="view">
+<div class="page-head">
+<div><div class="page-title">知识库 Knowledge</div><div class="page-sub">RAG 检索 · 论文集 · 国标 · 设备手册 · 维修案例</div></div>
+<div class="flex">
+<button class="btn btn-ghost">📤 上传文档</button>
+<button class="btn btn-primary">+ 索引</button>
+</div>
+</div>
+
+<div class="grid g-5 mb-14">
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#a855f7"></span>文档总数</div><div class="kpi-value">1,247<span class="u">份</span></div><div class="kpi-trend"><span class="up">▲</span> +12 本周</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#10d97e"></span>已索引</div><div class="kpi-value">1,247</div><div class="kpi-trend"><span class="up">●</span> 100% 覆盖</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic"></span>检索命中率</div><div class="kpi-value">94.2<span class="u">%</span></div><div class="kpi-trend"><span class="up">▲</span> +1.8%</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#ff6b35"></span>今日调用</div><div class="kpi-value">2,381<span class="u">次</span></div><div class="kpi-trend"><span class="up">▲</span> +15%</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#fbbf24"></span>平均延迟</div><div class="kpi-value">0.18<span class="u">s</span></div><div class="kpi-trend"><span class="up">▼</span> -0.04s</div></div>
+</div>
+
+<div class="row mb-14">
+<div class="card" style="flex:1.2">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#a855f7"></span> RAG 检索演示</div>
+<span class="tag tag-pu">BGE-M3</span></div>
+<div style="display:flex;gap:8px;margin-bottom:14px">
+<input type="text" value="冷冻水温度国标要求" style="flex:1;padding:10px 14px;background:rgba(0,212,255,0.06);border:1px solid var(--bd);border-radius:8px;color:var(--cy);font-size:13px;outline:none" />
+<button class="btn btn-primary">🔍 检索</button>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="padding:12px;background:rgba(0,212,255,0.04);border-left:3px solid var(--cy);border-radius:6px">
+<div style="display:flex;justify-content:space-between;margin-bottom:4px">
+<div style="font-weight:700;font-size:13px">① GB 50174-2017《数据中心设计规范》</div>
+<span style="font-family:monospace;color:var(--cy);font-size:11px">相似度 0.94</span>
+</div>
+<div style="font-size:11px;color:var(--tx2);line-height:1.5">第 5.2.3 条：冷冻水供水温度宜为 7~12°C，温差不宜小于 5°C...</div>
+</div>
+<div style="padding:12px;background:rgba(0,212,255,0.04);border-left:3px solid var(--cy);border-radius:6px">
+<div style="display:flex;justify-content:space-between;margin-bottom:4px">
+<div style="font-weight:700;font-size:13px">② ASHRAE TC 9.9《Data Center Cooling》</div>
+<span style="font-family:monospace;color:var(--cy);font-size:11px">相似度 0.89</span>
+</div>
+<div style="font-size:11px;color:var(--tx2);line-height:1.5">第 3.4 节：建议冷冻水 ΔT ≥ 5°C 以提高系统能效...</div>
+</div>
+<div style="padding:12px;background:rgba(0,212,255,0.04);border-left:3px solid var(--cy);border-radius:6px">
+<div style="display:flex;justify-content:space-between;margin-bottom:4px">
+<div style="font-weight:700;font-size:13px">③ 厂商手册 CHILLER-X300</div>
+<span style="font-family:monospace;color:var(--cy);font-size:11px">相似度 0.78</span>
+</div>
+<div style="font-size:11px;color:var(--tx2);line-height:1.5">额定工况供水温度 7°C，最大可达 18°C...</div>
+</div>
+</div>
+</div>
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#10d97e"></span> 知识图谱</div>
+<span class="tag tag-gr">Neo4j</span></div>
+<div class="chart" style="height:280px"><canvas id="k1"></canvas></div>
+</div>
+</div>
+
+<div class="row">
+<div class="card" style="flex:2">
+<div class="card-head"><div class="card-title"><span class="dot"></span> 知识源分类</div></div>
+<div class="grid g-3">
+<div class="agent-card online" style="cursor:pointer">
+<div class="agent-name">📚 论文集 <span style="color:var(--cy)">231</span></div>
+<div class="agent-meta">ICLR · AAAI · Applied Energy</div>
+</div>
+<div class="agent-card online" style="cursor:pointer">
+<div class="agent-name">📋 ASHRAE RP-1043 <span style="color:var(--cy)">7</span></div>
+<div class="agent-meta">故障数据集 · F1=97.3%</div>
+</div>
+<div class="agent-card online" style="cursor:pointer">
+<div class="agent-name">📐 GB 国标 + EOP <span style="color:var(--cy)">42</span></div>
+<div class="agent-meta">合规检查 · 安全边界</div>
+</div>
+<div class="agent-card online" style="cursor:pointer">
+<div class="agent-name">📖 设备手册 <span style="color:var(--cy)">186</span></div>
+<div class="agent-meta">厂商手册 · 性能曲线</div>
+</div>
+<div class="agent-card online" style="cursor:pointer">
+<div class="agent-name">🔧 维修案例 <span style="color:var(--cy)">528</span></div>
+<div class="agent-meta">历史故障 · 运维经验</div>
+</div>
+<div class="agent-card online" style="cursor:pointer">
+<div class="agent-name">📊 SOP 规程 <span style="color:var(--cy)">253</span></div>
+<div class="agent-meta">作业指导 · 应急预案</div>
+</div>
+</div>
+</div>
+<div class="card" style="flex:1">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#ff6b35"></span> 最近检索</div></div>
+<div style="max-height:240px;overflow-y:auto">
+<div class="log-entry"><div class="log-icon">🔍</div><div class="log-body"><div class="log-title">B 栋水泵效率下降</div><div class="log-meta">ASHRAE RP-1043 · #23 · 12:43</div></div></div>
+<div class="log-entry"><div class="log-icon">🔍</div><div class="log-body"><div class="log-title">CH-03 油温上限</div><div class="log-meta">厂商手册 · 68°C · 12:35</div></div></div>
+<div class="log-entry ok"><div class="log-icon">🔍</div><div class="log-body"><div class="log-title">冷冻水温度国标</div><div class="log-meta">GB 50174-2017 · 12:28</div></div></div>
+<div class="log-entry"><div class="log-icon">🔍</div><div class="log-body"><div class="log-title">PINN 暖通应用</div><div class="log-meta">ICLR 2024 · 12:15</div></div></div>
+<div class="log-entry ok"><div class="log-icon">🔍</div><div class="log-body"><div class="log-title">冷机 COP 标准</div><div class="log-meta">ASHRAE · 5.2-6.5 · 11:50</div></div></div>
+</div>
+</div>
+</div>
+</section>
+<section data-view="agent" class="view">
+<div class="page-head">
+<div><div class="page-title">智能体 Agents</div><div class="page-sub">1 主智能体 + 4 区域 + 60 楼栋 + 2 协调 = 67 在线</div></div>
+<div class="flex">
+<button class="btn btn-ghost">📊 性能报告</button>
+<button class="btn btn-primary">+ 添加</button>
+</div>
+</div>
+
+<div class="grid g-5 mb-14">
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#10d97e"></span>在线</div><div class="kpi-value">67<span class="u">/67</span></div><div class="kpi-trend"><span class="up">●</span> 100% 在线</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#a855f7"></span>活跃任务</div><div class="kpi-value">24<span class="u">个</span></div><div class="kpi-trend"><span class="up">▲</span> +5 较昨日</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic"></span>今日完成</div><div class="kpi-value">1,847</div><div class="kpi-trend"><span class="up">▲</span> +12%</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#ff6b35"></span>协调次数</div><div class="kpi-value">348</div><div class="kpi-trend"><span class="up">▲</span> +8%</div></div>
+<div class="kpi"><div class="kpi-label"><span class="ic" style="background:#fbbf24"></span>平均延迟</div><div class="kpi-value">38<span class="u">ms</span></div><div class="kpi-trend"><span class="up">▼</span> -5ms</div></div>
+</div>
+
+<div class="card mb-14">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#a855f7"></span> 智能体拓扑</div></div>
+<div class="chart" style="height:280px"><canvas id="ag1"></canvas></div>
+</div>
+
+<div class="card mb-14">
+<div class="card-head"><div class="card-title"><span class="dot"></span> 任务队列 · 4 项</div>
+<button class="btn btn-ghost">查看全部</button></div>
+<table class="table">
+<thead><tr><th>#</th><th>任务</th><th>负责 Agent</th><th>状态</th><th>进度</th><th>预计完成</th></tr></thead>
+<tbody>
+<tr><td style="color:var(--tx3)">#1284</td><td><b>PSO 寻优 - 苏州机房</b></td><td>华东区域 / 算法 Agent</td><td><span class="status warn"><span class="dot"></span>RUNNING</span></td><td><div class="bar" style="width:120px"><div class="bar-fill" style="width:62%"></div></div></td><td>18:23</td></tr>
+<tr><td style="color:var(--tx3)">#1283</td><td><b>LSTM 训练 - 通州机房</b></td><td>华北区域 / 算法 Agent</td><td><span class="status ok"><span class="dot"></span>QUEUED</span></td><td><div class="bar" style="width:120px"><div class="bar-fill" style="width:0%"></div></div></td><td>排队中</td></tr>
+<tr><td style="color:var(--tx3)">#1282</td><td><b>PINN 重训练 - 全机房</b></td><td>主智能体 / 算法 Agent</td><td><span class="status ok"><span class="dot"></span>COMPLETED</span></td><td><div class="bar" style="width:120px"><div class="bar-fill" style="width:100%"></div></div></td><td>12:18</td></tr>
+<tr><td style="color:var(--tx3)">#1281</td><td><b>RAG 索引更新</b></td><td>协调 Agent #1</td><td><span class="status ok"><span class="dot"></span>COMPLETED</span></td><td><div class="bar" style="width:120px"><div class="bar-fill" style="width:100%"></div></div></td><td>10:42</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="grid g-4">
+<div class="agent-card online" style="cursor:pointer">
+<div class="agent-name">主智能体 <span style="color:var(--gr);font-size:10px">● ONLINE</span></div>
+<div class="agent-meta">GLM 5.2 · 编排全局 · 今日 348 次协调</div>
+</div>
+<div class="agent-card online" style="cursor:pointer">
+<div class="agent-name">华北区域 <span style="color:var(--gr);font-size:10px">● ONLINE</span></div>
+<div class="agent-meta">管辖 18 楼栋 · 通州 / 亦庄 / 天津</div>
+</div>
+<div class="agent-card online" style="cursor:pointer">
+<div class="agent-name">华东区域 <span style="color:var(--gr);font-size:10px">● ONLINE</span></div>
+<div class="agent-meta">管辖 22 楼栋 · 上海 / 苏州 / 杭州</div>
+</div>
+<div class="agent-card online" style="cursor:pointer">
+<div class="agent-name">华南区域 <span style="color:var(--gr);font-size:10px">● ONLINE</span></div>
+<div class="agent-meta">管辖 12 楼栋 · 深圳 / 广州</div>
+</div>
+<div class="agent-card online" style="cursor:pointer">
+<div class="agent-name">西部区域 <span style="color:var(--gr);font-size:10px">● ONLINE</span></div>
+<div class="agent-meta">管辖 8 楼栋 · 成都 / 重庆</div>
+</div>
+<div class="agent-card online" style="cursor:pointer">
+<div class="agent-name">协调 #1 <span style="color:var(--gr);font-size:10px">● ONLINE</span></div>
+<div class="agent-meta">跨区域调度 · 平均 38ms</div>
+</div>
+<div class="agent-card online" style="cursor:pointer">
+<div class="agent-name">协调 #2 <span style="color:var(--gr);font-size:10px">● ONLINE</span></div>
+<div class="agent-meta">资源调度 · GPU 池管理</div>
+</div>
+<div class="agent-card busy" style="cursor:pointer">
+<div class="agent-name">通州机房 <span style="color:var(--ye);font-size:10px">● BUSY</span></div>
+<div class="agent-meta">运行 PSO 寻优 · CPU 78%</div>
+</div>
+</div>
+</section>
+<section data-view="setting" class="view">
+<div class="page-head">
+<div><div class="page-title">系统设置 Settings</div><div class="page-sub">阈值 · 告警 · 模型参数 · 用户权限</div></div>
+<div class="flex">
+<button class="btn btn-ghost">↺ 恢复默认</button>
+<button class="btn btn-primary">💾 保存</button>
+</div>
+</div>
+
+<div class="set-tabs">
+<span class="set-tab active">⚙ 通用</span>
+<span class="set-tab">🎯 阈值</span>
+<span class="set-tab">🤖 模型</span>
+<span class="set-tab">🔔 通知</span>
+<span class="set-tab">👥 用户</span>
+</div>
+
+<div class="grid g-2">
+<div class="card">
+<div class="card-head"><div class="card-title"><span class="dot"></span> 系统配置</div></div>
+<div class="set-row"><span class="lbl">系统名称<small>控制台显示名称</small></span><input type="text" value="AIDC 制冷特工" /></div>
+<div class="set-row"><span class="lbl">运行环境<small>prod / staging</small></span><select><option selected>生产环境</option><option>预发布</option><option>测试</option></select></div>
+<div class="set-row"><span class="lbl">时区</span><select><option selected>Asia/Shanghai (UTC+8)</option><option>UTC</option></select></div>
+<div class="set-row"><span class="lbl">数据保留期</span><select><option selected>365 天</option><option>180 天</option><option>90 天</option></select></div>
+<div class="set-row"><span class="lbl">采样频率<small>设备数据采集间隔</small></span><input type="number" value="10" /> 秒</div>
+<div class="set-row"><span class="lbl">自动备份<small>每日 03:00 自动备份</small></span><div class="toggle on"></div></div>
+</div>
+
+<div class="card">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#fbbf24"></span> 告警阈值</div></div>
+<div class="set-row"><span class="lbl">冷冻水温差 &lt;<small>稳态判据</small></span><input type="number" value="0.3" step="0.1" /> °C</div>
+<div class="set-row"><span class="lbl">冷却水温差 &lt;<small>稳态判据</small></span><input type="number" value="0.5" step="0.1" /> °C</div>
+<div class="set-row"><span class="lbl">泵频率变化率 &lt;</span><input type="number" value="1" /> Hz/min</div>
+<div class="set-row"><span class="lbl">泵效率阈值</span><input type="number" value="70" /> %</div>
+<div class="set-row"><span class="lbl">健康度评分阈值</span><input type="number" value="0.8" step="0.05" /></div>
+<div class="set-row"><span class="lbl">偏差告警阈值<small>PINN 预测偏差</small></span><input type="number" value="5" /> %</div>
+</div>
+
+<div class="card">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#a855f7"></span> 模型参数</div></div>
+<div class="set-row"><span class="lbl">主模型<small>LLM 推理引擎</small></span><select><option selected>GLM 5.2</option><option>GLM 5.1</option><option>GPT-4o</option></select></div>
+<div class="set-row"><span class="lbl">Temperature</span><input type="number" value="0.7" step="0.1" /></div>
+<div class="set-row"><span class="lbl">Max Tokens</span><input type="number" value="4096" /></div>
+<div class="set-row"><span class="lbl">终止 R²<small>模型训练停止条件</small></span><input type="number" value="0.90" step="0.01" /></div>
+<div class="set-row"><span class="lbl">PSO 粒子数</span><input type="number" value="100" /></div>
+<div class="set-row"><span class="lbl">自动重训练<small>偏差 &gt; 5% 触发</small></span><div class="toggle on"></div></div>
+</div>
+
+<div class="card">
+<div class="card-head"><div class="card-title"><span class="dot" style="background:#10d97e"></span> 通知与权限</div></div>
+<div class="set-row"><span class="lbl">飞书推送</span><div class="toggle on"></div></div>
+<div class="set-row"><span class="lbl">邮件通知</span><div class="toggle on"></div></div>
+<div class="set-row"><span class="lbl">短信告警<small>仅严重</small></span><div class="toggle on"></div></div>
+<div class="set-row"><span class="lbl">夜间静音<small>22:00 - 08:00</small></span><div class="toggle"></div></div>
+<div class="set-row"><span class="lbl">自动派单<small>严重告警自动转工单</small></span><div class="toggle on"></div></div>
+<div class="set-row"><span class="lbl">双因素认证</span><div class="toggle on"></div></div>
+<div class="set-row"><span class="lbl">IP 白名单</span><div class="toggle on"></div></div>
+<div class="set-row"><span class="lbl">操作审计日志<small>90 天保留</small></span><div class="toggle on"></div></div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
+<script>
+'use strict';
+
+// ============================================================
+// AIDC Cooling Agent Console - Demo Script
+// ============================================================
+
+// ----- 1. View Router -----
+document.querySelectorAll('.sb-btn[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const v = btn.dataset.view;
+    document.querySelectorAll('.sb-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+    const target = document.querySelector('.view[data-view="' + v + '"]');
+    if (target) target.classList.add('active');
+    if (typeof window.onViewChange === 'function') {
+      try { window.onViewChange(v); } catch (e) {}
+    }
+  });
+});
+
+// ============================================================
+// 2. Sparkline draw helper
+// ============================================================
+function drawSpark(id, color, base) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  const cx = c.getContext('2d');
+  const r = c.parentElement.getBoundingClientRect();
+  c.width = r.width * 2; c.height = 64;
+  c.style.width = r.width + 'px'; c.style.height = '32px';
+  const w = c.width, h = c.height;
+  cx.clearRect(0, 0, w, h);
+  const n = 30, data = [];
+  for (let i = 0; i < n; i++) {
+    data.push(base + Math.sin(i / 3 + base) * 0.3 + (Math.random() - 0.5) * 0.2);
+  }
+  const mn = Math.min.apply(null, data), mx = Math.max.apply(null, data);
+  cx.beginPath();
+  cx.strokeStyle = color;
+  cx.lineWidth = 2;
+  for (let i = 0; i < n; i++) {
+    const x = w * i / (n - 1);
+    const y = h - ((data[i] - mn) / (mx - mn)) * h * 0.8 - h * 0.1;
+    if (i === 0) cx.moveTo(x, y); else cx.lineTo(x, y);
+  }
+  cx.stroke();
+  cx.lineTo(w, h);
+  cx.lineTo(0, h);
+  cx.closePath();
+  const g = cx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, color + '40');
+  g.addColorStop(1, color + '00');
+  cx.fillStyle = g;
+  cx.fill();
+}
+
+// ============================================================
+// 3. Multi-line chart helper
+// ============================================================
+function drawLines(id, series, labels) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  const cx = c.getContext('2d');
+  const r = c.parentElement.getBoundingClientRect();
+  c.width = r.width * 2; c.height = r.height * 2;
+  c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
+  const w = c.width, h = c.height;
+  cx.clearRect(0, 0, w, h);
+  const padL = 40 * 2, padR = 40 * 2, padT = 12 * 2, padB = 24 * 2;
+  const cw = w - padL - padR, ch = h - padT - padB;
+  cx.strokeStyle = 'rgba(0,212,255,0.08)';
+  cx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + ch * i / 4;
+    cx.beginPath(); cx.moveTo(padL, y); cx.lineTo(padL + cw, y); cx.stroke();
+  }
+  cx.fillStyle = '#5a7395';
+  cx.font = '18px Courier New';
+  cx.textAlign = 'center';
+  for (let i = 0; i <= 6; i++) {
+    const x = padL + cw * i / 6;
+    const idx = Math.floor((labels.length - 1) * i / 6);
+    cx.fillText(labels[idx], x, padT + ch + 22);
+  }
+  cx.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + ch * i / 4;
+    cx.fillStyle = '#5a7395';
+    cx.fillText(((4 - i) * 5).toFixed(0), padL - 8, y + 5);
+  }
+  series.forEach(s => {
+    const data = s.data, color = s.color, mn = s.min, mx = s.max;
+    cx.beginPath();
+    cx.strokeStyle = color;
+    cx.lineWidth = 3;
+    for (let i = 0; i < data.length; i++) {
+      const x = padL + cw * i / (data.length - 1);
+      const y = padT + ch - ((data[i] - mn) / (mx - mn)) * ch;
+      if (i === 0) cx.moveTo(x, y); else cx.lineTo(x, y);
+    }
+    cx.stroke();
+    if (s.glow) {
+      cx.lineWidth = 10;
+      cx.strokeStyle = s.glow;
+      cx.stroke();
+    }
+  });
+}
+
+// ============================================================
+// 12. Donut chart helper
+// ============================================================
+function drawDonut(id, segments, centerLabel, centerValue) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  const cx = c.getContext('2d');
+  const r = c.parentElement.getBoundingClientRect();
+  const sz = Math.min(r.width, r.height) * 2;
+  c.width = sz; c.height = sz;
+  c.style.width = Math.min(r.width, r.height) + 'px';
+  c.style.height = Math.min(r.width, r.height) + 'px';
+  const w = c.width, h = c.height;
+  cx.clearRect(0, 0, w, h);
+  const cx0 = w / 2, cy0 = h / 2, R = w * 0.4, r2 = w * 0.25;
+  const total = segments.reduce((s, x) => s + x.v, 0);
+  let start = -Math.PI / 2;
+  segments.forEach(s => {
+    const end = start + (s.v / total) * Math.PI * 2;
+    cx.beginPath(); cx.moveTo(cx0, cy0);
+    cx.arc(cx0, cy0, R, start, end);
+    cx.closePath();
+    cx.fillStyle = s.c; cx.fill();
+    start = end;
+  });
+  cx.beginPath(); cx.arc(cx0, cy0, r2, 0, Math.PI * 2);
+  cx.fillStyle = '#0a1628'; cx.fill();
+  cx.fillStyle = '#fff'; cx.font = 'bold 32px sans-serif'; cx.textAlign = 'center';
+  cx.fillText(centerValue, cx0, cy0);
+  cx.fillStyle = '#5a7395'; cx.font = '14px sans-serif';
+  cx.fillText(centerLabel, cx0, cy0 + 24);
+}
+
+// ============================================================
+// 13. Gauge ring chart helper
+// ============================================================
+function drawGauge(id, value, max, label) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  const cx = c.getContext('2d');
+  const r = c.parentElement.getBoundingClientRect();
+  const sz = Math.min(r.width, r.height) * 2;
+  c.width = sz; c.height = sz;
+  c.style.width = Math.min(r.width, r.height) + 'px';
+  c.style.height = Math.min(r.width, r.height) + 'px';
+  const w = c.width, h = c.height;
+  cx.clearRect(0, 0, w, h);
+  const cx0 = w / 2, cy0 = h / 2, R = w * 0.42, lineW = w * 0.08;
+  cx.strokeStyle = 'rgba(255,255,255,0.05)';
+  cx.lineWidth = lineW;
+  cx.lineCap = 'round';
+  cx.beginPath(); cx.arc(cx0, cy0, R, 0, Math.PI * 2); cx.stroke();
+  const grad = cx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#00d4ff');
+  grad.addColorStop(1, '#10d97e');
+  cx.strokeStyle = grad;
+  cx.lineWidth = lineW;
+  const endAngle = -Math.PI / 2 + (value / max) * Math.PI * 2;
+  cx.beginPath(); cx.arc(cx0, cy0, R, -Math.PI / 2, endAngle); cx.stroke();
+  cx.fillStyle = '#fff'; cx.font = 'bold 48px Courier New'; cx.textAlign = 'center';
+  cx.fillText(value, cx0, cy0);
+  cx.fillStyle = '#5a7395'; cx.font = '18px sans-serif';
+  cx.fillText(label, cx0, cy0 + 30);
+}
+
+// ============================================================
+// 9. China map canvas
+// ============================================================
+function drawMap(id) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  const cx = c.getContext('2d');
+  const r = c.parentElement.getBoundingClientRect();
+  c.width = r.width * 2; c.height = r.height * 2;
+  c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
+  const w = c.width, h = c.height;
+  cx.clearRect(0, 0, w, h);
+
+  // Grid lines
+  cx.strokeStyle = 'rgba(0,212,255,0.1)';
+  cx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    cx.beginPath(); cx.moveTo(0, h * i / 4); cx.lineTo(w, h * i / 4); cx.stroke();
+  }
+  for (let i = 1; i < 6; i++) {
+    cx.beginPath(); cx.moveTo(w * i / 6, 0); cx.lineTo(w * i / 6, h); cx.stroke();
+  }
+
+  // Region blobs
+  const regions = [
+    { x: 0.22, y: 0.32, r: 80, c: 'rgba(0,212,255,0.08)', s: 'rgba(0,212,255,0.3)', n: '华北' },
+    { x: 0.55, y: 0.30, r: 90, c: 'rgba(0,212,255,0.08)', s: 'rgba(0,212,255,0.3)', n: '华东' },
+    { x: 0.55, y: 0.70, r: 60, c: 'rgba(168,85,247,0.08)', s: 'rgba(168,85,247,0.3)', n: '华南' },
+    { x: 0.28, y: 0.72, r: 65, c: 'rgba(255,107,53,0.08)', s: 'rgba(255,107,53,0.3)', n: '西部' },
+    { x: 0.83, y: 0.45, r: 55, c: 'rgba(0,212,255,0.08)', s: 'rgba(0,212,255,0.3)', n: '华东东' }
+  ];
+  regions.forEach(rg => {
+    const cx0 = rg.x * w, cy0 = rg.y * h;
+    cx.beginPath(); cx.arc(cx0, cy0, rg.r * 2, 0, Math.PI * 2);
+    cx.fillStyle = rg.c; cx.fill();
+    cx.strokeStyle = rg.s; cx.lineWidth = 2; cx.stroke();
+    cx.fillStyle = rg.s; cx.font = 'bold 18px sans-serif'; cx.textAlign = 'center';
+    cx.fillText(rg.n, cx0, cy0);
+  });
+
+  // City markers
+  const cities = [
+    { x: 0.22, y: 0.32, n: '通州', c: '#00d4ff', sz: 14 },
+    { x: 0.45, y: 0.22, n: '上海', c: '#00d4ff', sz: 12 },
+    { x: 0.62, y: 0.34, n: '苏州', c: '#00d4ff', sz: 12 },
+    { x: 0.55, y: 0.70, n: '深圳', c: '#a855f7', sz: 11 },
+    { x: 0.28, y: 0.72, n: '成都', c: '#ff6b35', sz: 10 },
+    { x: 0.83, y: 0.45, n: '宁波', c: '#00d4ff', sz: 9 },
+    { x: 0.35, y: 0.42, n: '', c: '#10d97e', sz: 7 },
+    { x: 0.68, y: 0.48, n: '', c: '#10d97e', sz: 7 }
+  ];
+  cities.forEach((ct, i) => {
+    const x = ct.x * w, y = ct.y * h, pulse = (Date.now() / 1000 + i * 0.3) % 2;
+    cx.beginPath(); cx.arc(x, y, ct.sz + pulse * 20, 0, Math.PI * 2);
+    cx.fillStyle = ct.c + '20'; cx.fill();
+    cx.beginPath(); cx.arc(x, y, ct.sz * 1.4, 0, Math.PI * 2);
+    cx.fillStyle = ct.c + '50'; cx.fill();
+    cx.beginPath(); cx.arc(x, y, ct.sz, 0, Math.PI * 2);
+    cx.fillStyle = ct.c; cx.fill();
+    cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.stroke();
+    if (ct.n) {
+      cx.fillStyle = '#fff'; cx.font = 'bold 18px sans-serif'; cx.textAlign = 'center';
+      cx.fillText(ct.n, x, y - ct.sz - 8);
+    }
+  });
+
+  // Connections
+  cx.strokeStyle = 'rgba(0,212,255,0.3)';
+  cx.setLineDash([4, 4]); cx.lineWidth = 1.5;
+  const conns = [[0, 1], [1, 2], [1, 5], [2, 3], [0, 4]];
+  conns.forEach(p => {
+    cx.beginPath();
+    cx.moveTo(cities[p[0]].x * w, cities[p[0]].y * h);
+    cx.lineTo(cities[p[1]].x * w, cities[p[1]].y * h);
+    cx.stroke();
+  });
+  cx.setLineDash([]);
+}
+
+// ============================================================
+// 10. Agent topology chart (id="ag1")
+// ============================================================
+function drawAgentTopology(id) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  const cx = c.getContext('2d');
+  const r = c.parentElement.getBoundingClientRect();
+  c.width = r.width * 2; c.height = r.height * 2;
+  c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
+  const w = c.width, h = c.height;
+  cx.clearRect(0, 0, w, h);
+
+  const root = { x: w * 0.5, y: h * 0.15, n: 'AIDC 总控', c: '#00d4ff' };
+  const regions = [
+    { x: w * 0.18, y: h * 0.42, n: '华北', c: '#00d4ff' },
+    { x: w * 0.40, y: h * 0.42, n: '华东', c: '#00d4ff' },
+    { x: w * 0.62, y: h * 0.42, n: '华南', c: '#a855f7' },
+    { x: w * 0.82, y: h * 0.42, n: '西部', c: '#ff6b35' }
+  ];
+  const buildings = [
+    { x: w * 0.12, y: h * 0.78, n: '通州 DC-A', c: '#10d97e' },
+    { x: w * 0.26, y: h * 0.78, n: '通州 DC-B', c: '#10d97e' },
+    { x: w * 0.40, y: h * 0.78, n: '上海 DC-1', c: '#10d97e' },
+    { x: w * 0.54, y: h * 0.78, n: '苏州 DC-2', c: '#10d97e' },
+    { x: w * 0.68, y: h * 0.78, n: '深圳 DC-S', c: '#10d97e' },
+    { x: w * 0.82, y: h * 0.78, n: '成都 DC-W', c: '#10d97e' }
+  ];
+
+  // Lines root -> regions
+  cx.strokeStyle = 'rgba(0,212,255,0.4)'; cx.lineWidth = 2;
+  regions.forEach(rg => {
+    cx.beginPath(); cx.moveTo(root.x, root.y); cx.lineTo(rg.x, rg.y); cx.stroke();
+  });
+  // Lines regions -> 2 buildings each
+  cx.strokeStyle = 'rgba(16,217,126,0.3)'; cx.lineWidth = 1.5;
+  regions.forEach((rg, i) => {
+    const b1 = buildings[(i * 2) % buildings.length];
+    const b2 = buildings[(i * 2 + 1) % buildings.length];
+    if (b1) { cx.beginPath(); cx.moveTo(rg.x, rg.y); cx.lineTo(b1.x, b1.y); cx.stroke(); }
+    if (b2) { cx.beginPath(); cx.moveTo(rg.x, rg.y); cx.lineTo(b2.x, b2.y); cx.stroke(); }
+  });
+
+  // Draw root
+  function drawNode(x, y, label, color, size) {
+    cx.beginPath(); cx.arc(x, y, size * 1.4, 0, Math.PI * 2);
+    cx.fillStyle = color + '20'; cx.fill();
+    cx.beginPath(); cx.arc(x, y, size, 0, Math.PI * 2);
+    cx.fillStyle = color; cx.fill();
+    cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.stroke();
+    cx.fillStyle = '#fff'; cx.font = 'bold ' + (label.length > 4 ? 14 : 16) + 'px sans-serif';
+    cx.textAlign = 'center';
+    cx.fillText(label, x, y - size - 8);
+  }
+  drawNode(root.x, root.y, root.n, root.c, 18);
+  regions.forEach(rg => drawNode(rg.x, rg.y, rg.n, rg.c, 12));
+  buildings.forEach(b => drawNode(b.x, b.y, b.n, b.c, 10));
+}
+
+// ============================================================
+// 11. Knowledge graph (id="k1")
+// ============================================================
+function drawKnowledgeGraph(id) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  const cx = c.getContext('2d');
+  const r = c.parentElement.getBoundingClientRect();
+  c.width = r.width * 2; c.height = r.height * 2;
+  c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
+  const w = c.width, h = c.height;
+  cx.clearRect(0, 0, w, h);
+
+  const nodes = [
+    { x: w * 0.25, y: h * 0.25, n: '设备', c: '#00d4ff', sz: 70 },
+    { x: w * 0.75, y: h * 0.25, n: '故障', c: '#ff6b35', sz: 60 },
+    { x: w * 0.25, y: h * 0.75, n: '症状', c: '#a855f7', sz: 55 },
+    { x: w * 0.75, y: h * 0.75, n: '维修', c: '#10d97e', sz: 65 }
+  ];
+  // Connections
+  const conns = [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3]];
+  cx.strokeStyle = 'rgba(0,212,255,0.3)'; cx.lineWidth = 2;
+  conns.forEach(p => {
+    cx.beginPath();
+    cx.moveTo(nodes[p[0]].x, nodes[p[0]].y);
+    cx.lineTo(nodes[p[1]].x, nodes[p[1]].y);
+    cx.stroke();
+  });
+  // Nodes
+  nodes.forEach(n => {
+    cx.beginPath(); cx.arc(n.x, n.y, n.sz * 1.4, 0, Math.PI * 2);
+    cx.fillStyle = n.c + '20'; cx.fill();
+    cx.beginPath(); cx.arc(n.x, n.y, n.sz, 0, Math.PI * 2);
+    cx.fillStyle = n.c + '40'; cx.fill();
+    cx.strokeStyle = n.c; cx.lineWidth = 3; cx.stroke();
+    cx.fillStyle = '#fff'; cx.font = 'bold 22px sans-serif'; cx.textAlign = 'center';
+    cx.fillText(n.n, n.x, n.y + 8);
+  });
+}
+
+// ============================================================
+// Energy stacked bar chart (24h)
+// ============================================================
+function drawStackedBar(id, stacks, labels) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  const cx = c.getContext('2d');
+  const r = c.parentElement.getBoundingClientRect();
+  c.width = r.width * 2; c.height = r.height * 2;
+  c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
+  const w = c.width, h = c.height;
+  cx.clearRect(0, 0, w, h);
+  const padL = 40 * 2, padR = 16 * 2, padT = 12 * 2, padB = 24 * 2;
+  const cw = w - padL - padR, ch = h - padT - padB;
+  // Grid
+  cx.strokeStyle = 'rgba(0,212,255,0.08)'; cx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + ch * i / 4;
+    cx.beginPath(); cx.moveTo(padL, y); cx.lineTo(padL + cw, y); cx.stroke();
+  }
+  // Find max total
+  let mx = 0;
+  for (let i = 0; i < stacks[0].data.length; i++) {
+    let total = 0;
+    stacks.forEach(s => total += s.data[i]);
+    if (total > mx) mx = total;
+  }
+  // Y axis labels
+  cx.fillStyle = '#5a7395'; cx.font = '16px Courier New'; cx.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + ch * i / 4;
+    cx.fillText((mx * (4 - i) / 4).toFixed(0), padL - 8, y + 5);
+  }
+  // Bars
+  const barW = cw / stacks[0].data.length * 0.6;
+  const gap = cw / stacks[0].data.length * 0.4;
+  for (let i = 0; i < stacks[0].data.length; i++) {
+    let acc = 0;
+    stacks.forEach(s => {
+      const x = padL + cw * i / stacks[0].data.length + gap / 2;
+      const segH = (s.data[i] / mx) * ch;
+      const y = padT + ch - acc - segH;
+      cx.fillStyle = s.c;
+      cx.fillRect(x, y, barW, segH);
+      acc += segH;
+    });
+  }
+  // X axis labels
+  cx.fillStyle = '#5a7395'; cx.font = '14px Courier New'; cx.textAlign = 'center';
+  for (let i = 0; i < labels.length; i += 4) {
+    const x = padL + cw * (i + 0.5) / labels.length;
+    cx.fillText(labels[i], x, padT + ch + 22);
+  }
+}
+
+// ============================================================
+// Stacked bar with severity colors (alarms)
+// ============================================================
+function drawAlarmBar(id, stacks, labels) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  const cx = c.getContext('2d');
+  const r = c.parentElement.getBoundingClientRect();
+  c.width = r.width * 2; c.height = r.height * 2;
+  c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
+  const w = c.width, h = c.height;
+  cx.clearRect(0, 0, w, h);
+  const padL = 32 * 2, padR = 16 * 2, padT = 12 * 2, padB = 24 * 2;
+  const cw = w - padL - padR, ch = h - padT - padB;
+  cx.strokeStyle = 'rgba(0,212,255,0.08)'; cx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + ch * i / 4;
+    cx.beginPath(); cx.moveTo(padL, y); cx.lineTo(padL + cw, y); cx.stroke();
+  }
+  let mx = 0;
+  for (let i = 0; i < stacks[0].data.length; i++) {
+    let total = 0;
+    stacks.forEach(s => total += s.data[i]);
+    if (total > mx) mx = total;
+  }
+  cx.fillStyle = '#5a7395'; cx.font = '16px Courier New'; cx.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + ch * i / 4;
+    cx.fillText((mx * (4 - i) / 4).toFixed(0), padL - 8, y + 5);
+  }
+  const slot = cw / stacks[0].data.length;
+  const barW = slot * 0.6;
+  const gap = slot * 0.4;
+  for (let i = 0; i < stacks[0].data.length; i++) {
+    let acc = 0;
+    stacks.forEach(s => {
+      const x = padL + slot * i + gap / 2;
+      const segH = (s.data[i] / mx) * ch;
+      const y = padT + ch - acc - segH;
+      cx.fillStyle = s.c;
+      cx.fillRect(x, y, barW, segH);
+      acc += segH;
+    });
+  }
+  cx.fillStyle = '#5a7395'; cx.font = '14px Courier New'; cx.textAlign = 'center';
+  for (let i = 0; i < labels.length; i++) {
+    const x = padL + slot * (i + 0.5);
+    cx.fillText(labels[i], x, padT + ch + 22);
+  }
+}
+
+// ============================================================
+// Main chart (ch-main) - 4 series area chart
+// ============================================================
+function drawChart(id, datasets) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  const cx = c.getContext('2d');
+  const r = c.parentElement.getBoundingClientRect();
+  c.width = r.width * 2; c.height = r.height * 2;
+  c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
+  const w = c.width, h = c.height;
+  cx.clearRect(0, 0, w, h);
+  const padL = 50 * 2, padR = 20 * 2, padT = 16 * 2, padB = 28 * 2;
+  const cw = w - padL - padR, ch = h - padT - padB;
+  // Grid
+  cx.strokeStyle = 'rgba(0,212,255,0.08)'; cx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + ch * i / 4;
+    cx.beginPath(); cx.moveTo(padL, y); cx.lineTo(padL + cw, y); cx.stroke();
+  }
+  // Y labels
+  cx.fillStyle = '#5a7395'; cx.font = '18px Courier New'; cx.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + ch * i / 4;
+    const v = 100 - i * 25;
+    cx.fillText(v.toFixed(0) + '%', padL - 10, y + 5);
+  }
+  // X labels (time)
+  cx.textAlign = 'center';
+  const labels = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'];
+  for (let i = 0; i < labels.length; i++) {
+    const x = padL + cw * i / (labels.length - 1);
+    cx.fillText(labels[i], x, padT + ch + 24);
+  }
+  // Plot each series
+  datasets.forEach(d => {
+    cx.beginPath();
+    cx.strokeStyle = d.color;
+    cx.lineWidth = 3;
+    for (let i = 0; i < d.data.length; i++) {
+      const x = padL + cw * i / (d.data.length - 1);
+      const y = padT + ch - ((d.data[i] - d.min) / (d.max - d.min)) * ch;
+      if (i === 0) cx.moveTo(x, y); else cx.lineTo(x, y);
+    }
+    cx.stroke();
+    // Fill area
+    cx.lineTo(padL + cw, padT + ch);
+    cx.lineTo(padL, padT + ch);
+    cx.closePath();
+    const g = cx.createLinearGradient(0, padT, 0, padT + ch);
+    g.addColorStop(0, d.color + '30');
+    g.addColorStop(1, d.color + '00');
+    cx.fillStyle = g;
+    cx.fill();
+  });
+}
+
+// ============================================================
+// 5. AI activity stream
+// ============================================================
+const AI_TEMPLATES = [
+  { agentTag: 'HVAC', icon: '🌀', title: '冷站负荷动态优化', desc: '根据室外温度与负荷预测,自动调整冷机组合', cls: 'ai' },
+  { agentTag: 'ALGO', icon: '📊', title: '冷却塔风机变频寻优', desc: '逼近最低功耗运行点,节能 4.2%', cls: 'ok' },
+  { agentTag: 'SYSTEM', icon: '🛡️', title: '冷机振动异常预警', desc: '检测到 CH-02 压缩机轴承频率偏移,已通知维保', cls: 'warn' },
+  { agentTag: 'HVAC', icon: '💧', title: '冷却水泵流量再平衡', desc: '调节 P-01/P-02 频率,压差稳定至 1.2 bar', cls: 'ok' },
+  { agentTag: 'ALGO', icon: '🧠', title: 'AI 模型在线学习', desc: '完成本周 168h 数据回灌,COP 预测精度 +1.3%', cls: 'ai' },
+  { agentTag: 'SYSTEM', icon: '⚙️', title: '末端空调联动控制', desc: '依据机房热成像,优化 32 台 AHU 出风温度', cls: 'ok' },
+  { agentTag: 'HVAC', icon: '🌡️', title: '冷源切换策略生成', desc: '夜间低谷切换至 CH-01 单机运行,待审批', cls: 'ai' },
+  { agentTag: 'ALGO', icon: '📈', title: 'PUE 趋势分析', desc: '近 7 日 PUE 均值 1.21,优于设计值 5.4%', cls: 'ok' },
+  { agentTag: 'SYSTEM', icon: '🔍', title: '冷机群控健康度巡检', desc: '完成 3 台冷机 + 4 台冷却塔 + 4 台水泵自检', cls: 'ok' },
+  { agentTag: 'HVAC', icon: '♻️', title: '免费冷却窗口识别', desc: '检测到当前湿球温度 12°C,可启动自然冷却', cls: 'ai' }
+];
+
+function makeLogEntry(template, time) {
+  const cls = template.cls || '';
+  return '<div class="log-entry ' + cls + '">' +
+    '<div class="log-icon">' + template.icon + '</div>' +
+    '<div class="log-body">' +
+      '<div class="log-title">' +
+        '<span style="color:var(--cy);font-weight:700;margin-right:4px">[' + template.agentTag + ']</span>' +
+        template.title +
+      '</div>' +
+      '<div class="log-meta">' + time + ' · ' + template.desc + '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function formatTime(d) {
+  const pad = n => (n < 10 ? '0' : '') + n;
+  return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+}
+
+function pushAIActivity() {
+  const el = document.getElementById('ai-stream');
+  if (!el) return;
+  const tpl = AI_TEMPLATES[Math.floor(Math.random() * AI_TEMPLATES.length)];
+  const time = formatTime(new Date());
+  const html = makeLogEntry(tpl, time);
+  el.insertAdjacentHTML('afterbegin', html);
+  while (el.children.length > 6) el.removeChild(el.lastChild);
+}
+
+// ============================================================
+// 6. Alarms stream (one-time seed, 5 items)
+// ============================================================
+function seedAlarms() {
+  const el = document.getElementById('alarms-stream');
+  if (!el) return;
+  const items = [
+    { cls: 'crit', icon: '🚨', title: 'CH-02 冷机高压保护', msg: '冷凝压力超限,自动降载运行', time: '14:32:08' },
+    { cls: 'warn', icon: '⚠️', title: 'P-03 水泵轴承温度高', msg: '轴承温度 78°C 超过阈值 75°C', time: '13:18:42' },
+    { cls: 'info', icon: 'ℹ️', title: 'CT-02 风机变频器切换', msg: '变频器自动旁路成功', time: '12:05:11' },
+    { cls: 'ok', icon: '✅', title: 'CH-01 维护完成', msg: '冷机重新并入系统,运行正常', time: '11:42:30' },
+    { cls: 'warn', icon: '⚠️', title: '通州 DC-A 末端湿度偏高', msg: '机房 RH 65%,启动除湿策略', time: '10:55:17' }
+  ];
+  el.innerHTML = items.map(it =>
+    '<div class="log-entry ' + it.cls + '">' +
+      '<div class="log-icon">' + it.icon + '</div>' +
+      '<div class="log-body">' +
+        '<div class="log-title">' + it.title + '</div>' +
+        '<div class="log-meta">' + it.msg + ' · ' + it.time + '</div>' +
+      '</div>' +
+    '</div>'
+  ).join('');
+}
+
+// ============================================================
+// 7. Equipment list (one-time seed)
+// ============================================================
+function seedEquipment() {
+  const el = document.getElementById('equip-list');
+  if (!el) return;
+  const list = [
+    { name: 'CH-01 离心式冷机', status: '运行', cls: 'ok', model: 'YK-W3W3', loc: '主机房 A',
+      vals: [['功率', '1280 kW'], ['冷量', '3850 RT'], ['COP', '6.12']] },
+    { name: 'CH-02 离心式冷机', status: '运行', cls: 'ok', model: 'YK-W3W3', loc: '主机房 A',
+      vals: [['功率', '1310 kW'], ['冷量', '3920 RT'], ['COP', '6.05']] },
+    { name: 'CH-03 离心式冷机', status: '备用', cls: 'off', model: 'YK-W3W3', loc: '主机房 B',
+      vals: [['功率', '0 kW'], ['冷量', '0 RT'], ['COP', '—']] },
+    { name: 'CT-01 逆流冷却塔', status: '运行', cls: 'ok', model: 'NC-450', loc: '楼顶 1',
+      vals: [['频率', '42 Hz'], ['水温', '28.5°C']] },
+    { name: 'CT-02 逆流冷却塔', status: '运行', cls: 'ok', model: 'NC-450', loc: '楼顶 1',
+      vals: [['频率', '38 Hz'], ['水温', '28.2°C']] },
+    { name: 'CT-03 逆流冷却塔', status: '运行', cls: 'ok', model: 'NC-450', loc: '楼顶 2',
+      vals: [['频率', '40 Hz'], ['水温', '28.7°C']] },
+    { name: 'CT-04 逆流冷却塔', status: '运行', cls: 'ok', model: 'NC-450', loc: '楼顶 2',
+      vals: [['频率', '36 Hz'], ['水温', '28.0°C']] },
+    { name: 'P-01 一次冷冻水泵', status: '运行', cls: 'ok', model: 'KSB-200', loc: '冷冻机房',
+      vals: [['频率', '44 Hz'], ['流量', '680 m³/h'], ['扬程', '32 m']] },
+    { name: 'P-02 一次冷冻水泵', status: '运行', cls: 'ok', model: 'KSB-200', loc: '冷冻机房',
+      vals: [['频率', '42 Hz'], ['流量', '660 m³/h'], ['扬程', '31 m']] },
+    { name: 'P-03 冷却水泵', status: '告警', cls: 'warn', model: 'KSB-250', loc: '冷却机房',
+      vals: [['频率', '38 Hz'], ['流量', '720 m³/h'], ['轴承温', '78°C']] },
+    { name: 'P-04 二次冷冻水泵', status: '运行', cls: 'ok', model: 'KSB-150', loc: '冷冻机房',
+      vals: [['频率', '40 Hz'], ['流量', '420 m³/h']] }
+  ];
+  el.innerHTML = list.map(eq => {
+    const statusCls = eq.cls === 'ok' ? 'ok' : (eq.cls === 'warn' ? 'warn' : 'off');
+    return '<div class="equip">' +
+      '<div class="equip-name">' + eq.name +
+        '<span class="badge ' + statusCls + '">' + eq.status + '</span>' +
+      '</div>' +
+      '<div class="equip-meta">' + eq.model + ' · ' + eq.loc + '</div>' +
+      eq.vals.map(v =>
+        '<div class="equip-val"><span class="k">' + v[0] + '</span><span class="v">' + v[1] + '</span></div>'
+      ).join('') +
+    '</div>';
+  }).join('');
+}
+
+// ============================================================
+// 8. Log list (seed + update every 5s)
+// ============================================================
+const LOG_SEED = [
+  { type: 'SYSTEM', cls: '', icon: '⚙️', title: '冷站群控系统自检完成', time: '14:48:02', src: '冷站群控' },
+  { type: 'AGENT', cls: 'ai', icon: '🌀', title: 'HVAC Agent 提交负荷优化方案', time: '14:46:55', src: 'HVAC Agent' },
+  { type: 'ALARM', cls: 'warn', icon: '⚠️', title: '冷却水温偏离设定值 1.2°C', time: '14:44:18', src: '冷机监控' },
+  { type: 'USER', cls: 'ok', icon: '👤', title: '运维工程师 张工 确认冷机切换方案', time: '14:42:30', src: '操作员站' },
+  { type: 'STRATEGY', cls: 'ai', icon: '📋', title: '夜间低谷运行策略已生成,等待审批', time: '14:40:12', src: 'Algo Agent' },
+  { type: 'SYSTEM', cls: '', icon: '🔄', title: '完成本周数据回灌 (168h)', time: '14:38:00', src: '数据中台' },
+  { type: 'AGENT', cls: 'ok', icon: '✅', title: 'Algo Agent: COP 模型精度 +1.3%', time: '14:35:25', src: 'Algo Agent' },
+  { type: 'ALARM', cls: 'warn', icon: '🚨', title: 'CH-02 冷凝压力告警,自动降载', time: '14:32:08', src: '冷机监控' },
+  { type: 'USER', cls: 'ok', icon: '👤', title: '李工 提交维保工单 #20240612-03', time: '14:30:15', src: '维保系统' },
+  { type: 'STRATEGY', cls: 'ai', icon: '🧠', title: '推荐开启 CT-02/CT-03 自然冷却模式', time: '14:28:42', src: 'HVAC Agent' },
+  { type: 'SYSTEM', cls: '', icon: '📡', title: '完成 64 路传感器数据校准', time: '14:25:30', src: 'IoT 网关' },
+  { type: 'AGENT', cls: 'ok', icon: '🌀', title: 'HVAC Agent 调节 P-01 至 44 Hz', time: '14:22:18', src: 'HVAC Agent' },
+  { type: 'ALARM', cls: 'warn', icon: '⚠️', title: 'P-03 轴承温度 78°C 触发阈值', time: '14:18:42', src: '泵房监控' },
+  { type: 'STRATEGY', cls: 'ai', icon: '📊', title: '建议调高 CT-04 风机频率以匹配负荷', time: '14:15:00', src: 'Algo Agent' },
+  { type: 'USER', cls: 'ok', icon: '👤', title: '系统管理员 王工 启动冷机切换演练', time: '14:12:55', src: '操作员站' },
+  { type: 'SYSTEM', cls: '', icon: '🛡️', title: '网络安全审计完成,无异常', time: '14:10:00', src: '安全中心' }
+];
+
+function makeLogHtml(item) {
+  return '<div class="log-entry ' + (item.cls || '') + '">' +
+    '<div class="log-icon">' + item.icon + '</div>' +
+    '<div class="log-body">' +
+      '<div class="log-title">' +
+        '<span style="color:var(--cy);font-weight:700;margin-right:4px">[' + item.type + ']</span>' +
+        item.title +
+      '</div>' +
+      '<div class="log-meta">' + item.time + ' · ' + item.src + '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function seedLogs() {
+  const el = document.getElementById('log-list');
+  if (!el) return;
+  el.innerHTML = LOG_SEED.map(makeLogHtml).join('');
+}
+
+function pushNewLog() {
+  const el = document.getElementById('log-list');
+  if (!el) return;
+  const types = ['SYSTEM', 'AGENT', 'USER', 'STRATEGY'];
+  const samples = [
+    { icon: '⚙️', title: '冷站群控系统巡检完成' },
+    { icon: '🌀', title: 'HVAC Agent 调整冷机组合' },
+    { icon: '👤', title: '运维人员确认方案变更' },
+    { icon: '📋', title: '新节能策略生成,待审批' },
+    { icon: '📊', title: 'Algo Agent 完成负荷预测' },
+    { icon: '🔄', title: '数据同步至云端备份' }
+  ];
+  const idx = Math.floor(Math.random() * samples.length);
+  const type = types[idx % types.length];
+  const cls = type === 'AGENT' ? 'ai' : (type === 'USER' ? 'ok' : '');
+  const now = new Date();
+  const time = formatTime(now);
+  const item = {
+    type: type, cls: cls, icon: samples[idx].icon,
+    title: samples[idx].title, time: time, src: type + ' 模块'
+  };
+  el.insertAdjacentHTML('afterbegin', makeLogHtml(item));
+  while (el.children.length > 40) el.removeChild(el.lastChild);
+}
+
+// ============================================================
+// 17. KPI live update
+// ============================================================
+const KPI_BASE = [
+  { sel: '.kpi-pue .kpi-v', base: 1.21, jitter: 0.02, fmt: v => v.toFixed(2) },
+  { sel: '.kpi-cop .kpi-v', base: 5.85, jitter: 0.15, fmt: v => v.toFixed(2) },
+  { sel: '.kpi-load .kpi-v', base: 78, jitter: 2, fmt: v => v.toFixed(0) + '%' },
+  { sel: '.kpi-energy .kpi-v', base: 12.6, jitter: 0.4, fmt: v => v.toFixed(1) },
+  { sel: '.kpi-save .kpi-v', base: 18.3, jitter: 0.6, fmt: v => v.toFixed(1) }
+];
+
+function jitterValue(base, j) { return base + (Math.random() - 0.5) * j * 2; }
+
+function updateKPIs() {
+  KPI_BASE.forEach(k => {
+    const els = document.querySelectorAll(k.sel);
+    els.forEach(el => { el.textContent = k.fmt(jitterValue(k.base, k.jitter)); });
+  });
+}
+
+// ============================================================
+// 18. Equipment cards live update
+// ============================================================
+function updateEquipmentValues() {
+  const cards = document.querySelectorAll('.equip');
+  cards.forEach(card => {
+    const vals = card.querySelectorAll('.equip-val .v');
+    vals.forEach(v => {
+      const txt = v.textContent;
+      if (txt === '—' || txt === '0 kW' || txt === '0 RT') return;
+      // Numeric with unit
+      const m = txt.match(/^(-?\d+(?:\.\d+)?)\s*(.*)$/);
+      if (m) {
+        const num = parseFloat(m[1]);
+        if (!isNaN(num)) {
+          const j = num * 0.04 + 0.5;
+          const newNum = num + (Math.random() - 0.5) * j;
+          v.textContent = (Math.abs(newNum) < 10 ? newNum.toFixed(1) : newNum.toFixed(0)) + ' ' + m[2];
+        }
+      }
+    });
+  });
+}
+
+// ============================================================
+// Data generation helpers
+// ============================================================
+function genSeries(n, base, amp, min, max) {
+  const arr = [];
+  for (let i = 0; i < n; i++) {
+    arr.push(base + Math.sin(i / 4) * amp + (Math.random() - 0.5) * amp * 0.3);
+  }
+  return arr;
+}
+
+function clampSeries(arr, mn, mx) {
+  return arr.map(v => Math.max(mn, Math.min(mx, v)));
+}
+
+// ============================================================
+// Animation loop - all charts
+// ============================================================
+let MAIN_DATA = null;
+
+function initMainData() {
+  const n = 60;
+  MAIN_DATA = [
+    { name: 'chw', color: '#00d4ff', data: clampSeries(genSeries(n, 50, 12, 20, 90), 20, 90), min: 0, max: 100 },
+    { name: 'cw', color: '#a855f7', data: clampSeries(genSeries(n, 40, 10, 20, 80), 20, 80), min: 0, max: 100 },
+    { name: 'cop', color: '#10d97e', data: clampSeries(genSeries(n, 5.8, 0.4, 4, 7), 4, 7), min: 4, max: 7 },
+    { name: 'load', color: '#ff6b35', data: clampSeries(genSeries(n, 75, 8, 30, 100), 30, 100), min: 0, max: 100 }
+  ];
+}
+
+function tickMainData() {
+  if (!MAIN_DATA) return;
+  MAIN_DATA.forEach(s => {
+    s.data.shift();
+    const last = s.data[s.data.length - 1];
+    const newV = last + (Math.random() - 0.5) * (s.max - s.min) * 0.04;
+    s.data.push(Math.max(s.min, Math.min(s.max, newV)));
+  });
+}
+
+function buildSeries(s, min, max) {
+  return [{ data: s.data, color: s.color, glow: s.color + '20', min: min, max: max }];
+}
+
+function refreshAllCharts() {
+  if (!MAIN_DATA) return;
+  // ch-main: multi-series area chart
+  drawChart('ch-main', MAIN_DATA);
+  // m1, m2, m3, m4 : 4 sub charts
+  const labels = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'];
+  drawLines('m1', [{ data: clampSeries(genSeries(48, 50, 12, 20, 90), 20, 90), color: '#00d4ff', glow: '#00d4ff20', min: 0, max: 100 }], labels);
+  drawLines('m2', [{ data: clampSeries(genSeries(48, 40, 10, 20, 80), 20, 80), color: '#a855f7', glow: '#a855f720', min: 0, max: 100 }], labels);
+  drawLines('m3', [{ data: clampSeries(genSeries(48, 5.8, 0.4, 4, 7), 4, 7), color: '#10d97e', glow: '#10d97e20', min: 4, max: 7 }], labels);
+  drawLines('m4', [{ data: clampSeries(genSeries(48, 75, 8, 30, 100), 30, 100), color: '#ff6b35', glow: '#ff6b3520', min: 0, max: 100 }], labels);
+}
+
+// Energy charts
+function refreshEnergyCharts() {
+  // e1 stacked bar - 24h
+  const lbls24 = [];
+  for (let i = 0; i < 24; i++) lbls24.push((i < 10 ? '0' : '') + i + ':00');
+  const chiller = clampSeries(genSeries(24, 1200, 400, 600, 2400), 600, 2400);
+  const tower = clampSeries(genSeries(24, 280, 80, 100, 600), 100, 600);
+  const pump = clampSeries(genSeries(24, 320, 80, 120, 600), 120, 600);
+  drawStackedBar('e1', [
+    { c: '#00d4ff', data: chiller },
+    { c: '#10d97e', data: tower },
+    { c: '#ff6b35', data: pump }
+  ], lbls24);
+
+  // e2 donut - energy breakdown
+  drawDonut('e2', [
+    { c: '#00d4ff', v: 62 },
+    { c: '#10d97e', v: 14 },
+    { c: '#ff6b35', v: 16 },
+    { c: '#a855f7', v: 5 },
+    { c: '#5a7395', v: 3 }
+  ], '占比 %', '100');
+
+  // e3 line - 7-day cost savings
+  const lbls7 = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+  drawLines('e3', [{
+    data: clampSeries([1.2, 1.5, 1.8, 1.6, 2.1, 1.9, 2.3], 0, 3),
+    color: '#10d97e',
+    glow: '#10d97e30',
+    min: 0, max: 3
+  }], lbls7);
+}
+
+// Alarm bar chart
+function refreshAlarmBar() {
+  const lbls7 = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+  drawAlarmBar('a1', [
+    { c: '#ff3366', data: [2, 1, 0, 1, 2, 0, 1] },
+    { c: '#ffb800', data: [5, 7, 4, 6, 8, 3, 5] },
+    { c: '#00d4ff', data: [12, 14, 11, 13, 16, 9, 11] }
+  ], lbls7);
+}
+
+// Log charts
+function refreshLogCharts() {
+  drawDonut('l1', [
+    { c: '#00d4ff', v: 69 },
+    { c: '#a855f7', v: 28 },
+    { c: '#10d97e', v: 3 }
+  ], '日志类型 %', '100');
+  const lbls7 = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+  drawLines('l2', [{
+    data: clampSeries([142, 168, 155, 178, 195, 132, 148], 80, 220),
+    color: '#00d4ff',
+    glow: '#00d4ff30',
+    min: 80, max: 220
+  }], lbls7);
+}
+
+// Sparklines refresh
+function refreshSparks() {
+  drawSpark('sp1', '#00d4ff', 6);
+  drawSpark('sp2', '#a855f7', 4);
+  drawSpark('sp3', '#10d97e', 5);
+  drawSpark('sp4', '#ff6b35', 3);
+  drawSpark('sp5', '#ffb800', 2);
+}
+
+// Map, agent topology, knowledge graph
+function refreshMap() {
+  drawMap('ch-map');
+  drawAgentTopology('ag1');
+  drawKnowledgeGraph('k1');
+}
+
+// ============================================================
+// Init
+// ============================================================
+function init() {
+  initMainData();
+  seedAlarms();
+  seedEquipment();
+  seedLogs();
+
+  // Initial draw
+  refreshAllCharts();
+  refreshSparks();
+  refreshEnergyCharts();
+  refreshAlarmBar();
+  refreshLogCharts();
+  refreshMap();
+
+  // Animation loops
+  setInterval(() => {
+    tickMainData();
+    refreshAllCharts();
+  }, 1000);
+
+  setInterval(refreshSparks, 3000);
+  setInterval(refreshEnergyCharts, 2000);
+  setInterval(refreshAlarmBar, 5000);
+  setInterval(refreshLogCharts, 5000);
+  setInterval(refreshMap, 2000);
+
+  setInterval(pushAIActivity, 3500);
+  setInterval(pushNewLog, 5000);
+  setInterval(updateKPIs, 2000);
+  setInterval(updateEquipmentValues, 4000);
+
+  // Resize redraw
+  window.addEventListener('resize', () => {
+    refreshAllCharts();
+    refreshSparks();
+    refreshEnergyCharts();
+    refreshAlarmBar();
+    refreshLogCharts();
+    refreshMap();
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
